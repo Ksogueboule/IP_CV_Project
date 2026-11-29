@@ -55,12 +55,17 @@ def load_subset(rows, data_root, device):
     return torch.from_numpy(pixels).to(device), torch.tensor(labels, device=device)
 
 
-def inputs(pixels, mean, std, training):
+def raw_inputs(pixels, training):
     batch = pixels.permute(0, 3, 1, 2).float().div_(255)
     if training:
         for axis in (-1, -2):
             flip = torch.rand((batch.shape[0], 1, 1, 1), device=batch.device) < 0.5
             batch = torch.where(flip, batch.flip(axis), batch)
+    return batch.contiguous(memory_format=torch.channels_last)
+
+
+def inputs(pixels, mean, std, training):
+    batch = raw_inputs(pixels, training)
     batch = F.interpolate(batch, size=(224, 224), mode="bilinear", align_corners=False)
     return batch.sub_(mean).div_(std).contiguous(memory_format=torch.channels_last)
 

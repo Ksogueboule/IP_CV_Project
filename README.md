@@ -40,6 +40,23 @@ For the CNN pilot, install a matching PyTorch and Torchvision build from the [Py
 python cnn_pilot.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --output-dir artifacts/cnn-pilot --fold 0 --head-epochs 1 --finetune-epochs 1
 ```
 
+Evaluate a saved CNN checkpoint with untargeted FGSM on its development validation fold.
+The same ResNet-18-generated perturbed patches are scored by both ResNet-18 and the
+project's k-NN baseline (not a k-means model). k-NN is fit on the other two development
+folds using the selected 16-bin, k=3 configuration by default. Epsilon is measured in RGB
+intensity values from 0 to 1 on each source 64x64 patch pixel; the attack backpropagates
+through resizing and ImageNet normalization. The report gives clean and adversarial
+accuracy, macro-F1, and attack success rate among images each model classified correctly
+before the attack. Adversarial RGB values are rounded to uint8 for the baseline's histogram
+and Sobel feature extraction; the CNN sees that same uint8 patch. Epsilon is rounded down to
+whole pixel steps, and the report records the effective epsilon for each requested value.
+
+```text
+python cnn_fgsm.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --checkpoint artifacts/cnn-pilot/layer4_best.pt --output artifacts/cnn-fgsm/fgsm_metrics.json --fold 0 --epsilons 0 0.01 0.03 0.05 0.1 --knn-bins 16 --knn-k 3
+```
+
+This robustness estimate uses development data only. Do not select final settings based on the reserved test split.
+
 All current metrics are developmental. Preserve the held-out partition until the pipeline and evaluation protocol are frozen. For the final report, run all planned CNN folds and preprocessing comparisons, complete the boundary-case review, and record matched inference timing before drawing conclusions against the held-out targets.
 
 ## Dataset attribution

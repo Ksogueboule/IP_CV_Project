@@ -68,6 +68,42 @@ def development_rows(manifest):
     return development
 
 
+def _image_feature_components(pixels):
+    gray = np.asarray(Image.fromarray(pixels).convert("L"), dtype=np.float32) / 255
+    histograms = np.empty((3, 32), dtype=np.float32)
+    for channel in range(3):
+        counts = np.bincount((pixels[:, :, channel] >> 3).ravel(), minlength=32)
+        histograms[channel] = counts / gray.size
+    magnitude = np.hypot(
+        sobel(gray, axis=0, mode="reflect"),
+        sobel(gray, axis=1, mode="reflect"),
+    )
+    return histograms, np.asarray((magnitude.mean(), magnitude.std()), dtype=np.float32)
+
+
+def _features_by_bins(histograms, gradients):
+    image_count = len(histograms)
+    histogram_16 = (
+        histograms.reshape(image_count, 3, 16, 2).sum(axis=-1).reshape(image_count, -1)
+    )
+    return {
+        16: np.column_stack((histogram_16, gradients)),
+        32: np.column_stack((histograms.reshape(image_count, -1), gradients)),
+    }
+
+
+def extract_features_from_images(images):
+    """Extract the baseline features from in-memory uint8 RGB images."""
+    images = np.asarray(images)
+    if images.ndim != 4 or images.shape[-1] != 3 or images.dtype != np.uint8:
+        raise ValueError("Expected a batch of uint8 RGB images with shape (N, H, W, 3)")
+    histograms = np.empty((len(images), 3, 32), dtype=np.float32)
+    gradients = np.empty((len(images), 2), dtype=np.float32)
+    for index, pixels in enumerate(images):
+        histograms[index], gradients[index] = _image_feature_components(pixels)
+    return _features_by_bins(histograms, gradients)
+
+
 def extract_features(data_root, rows):
     """Decode each development image once and reuse its features across folds."""
     histograms = np.empty((len(rows), 3, 32), dtype=np.float32)
@@ -75,24 +111,11 @@ def extract_features(data_root, rows):
     for i, (path, _, _) in enumerate(rows):
         try:
             with Image.open(data_root / path) as image:
-                rgb = image.convert("RGB")
-                pixels = np.asarray(rgb)
-                gray = np.asarray(rgb.convert("L"), dtype=np.float32) / 255
+                pixels = np.asarray(image.convert("RGB"))
         except OSError as exc:
             raise ValueError(f"Could not read development image {path}: {exc}") from exc
-        for channel in range(3):
-            counts = np.bincount((pixels[:, :, channel] >> 3).ravel(), minlength=32)
-            histograms[i, channel] = counts / gray.size
-        magnitude = np.hypot(
-            sobel(gray, axis=0, mode="reflect"),
-            sobel(gray, axis=1, mode="reflect"),
-        )
-        gradients[i] = magnitude.mean(), magnitude.std()
-    return {
-        16: np.column_stack((histograms.reshape(len(rows), 3, 16, 2).sum(axis=-1)
-                             .reshape(len(rows), -1), gradients)),
-        32: np.column_stack((histograms.reshape(len(rows), -1), gradients)),
-    }
+        histograms[i], gradients[i] = _image_feature_components(pixels)
+    return _features_by_bins(histograms, gradients)
 
 
 def metrics(actual, predicted):
