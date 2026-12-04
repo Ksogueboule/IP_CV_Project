@@ -1,66 +1,170 @@
 # Satellite Region Classifier for Natural Land Cover
 
-Team 6's image processing and computer vision project compares a color-histogram and Sobel-feature kNN baseline with transfer learning on ResNet-18. The four EuroSAT RGB classes are forest, herbaceous vegetation, river, and sea/lake. See `Proposal` for the approved scope and evaluation goals.
+Team 6 compares a color-histogram and Sobel-feature k-nearest-neighbors baseline against an ImageNet-pretrained ResNet-18 CNN on four EuroSAT natural land-cover classes: forest, herbaceous vegetation, river, and sea/lake. The project builds reproducible data splits, measures development and robustness performance, and evaluates perturbations such as brightness changes, Gaussian blur, and FGSM attacks.
 
-## PF3 development results
+[Read the comprehensive project report](PROJECT_REPORT.md) for methodology, detailed metrics, robustness analysis, limitations, and references.
 
-The manifest contains 11,500 images, with 9,775 development images and 1,725 held-out images. The decoded-pixel check found no exact duplicates. The baseline selected 16 histogram bins per channel and k = 3 using the development folds.
+## Video
 
-| Model and evaluation | Images | Accuracy | Macro-F1 |
-| --- | ---: | ---: | ---: |
-| Selected kNN, pooled three-fold development predictions | 9,775 | 93.65% | 0.9349 |
-| Selected kNN, development fold 0 | 3,258 | 93.49% | 0.9330 |
-| ResNet-18 after one head-only epoch, development fold 0 | 3,258 | 95.98% | 0.9602 |
-| ResNet-18 after one additional layer4 + head epoch, development fold 0 | 3,258 | 98.93% | 0.9891 |
+[Watch the project video](TODO_VIDEO_URL)
 
-Across the three kNN development folds, 205 of 2,125 river images were classified as herbaceous vegetation. On a 200-image sample from development fold 0, kNN accuracy was 93.5% on clean images, 47.5% at 0.7× brightness, 59.0% at 1.3× brightness, and 90.0% and 77.0% at Gaussian blur σ = 1 and 2 pixels.
+## Setup
 
-## Reproduce the development runs
+### 1. Create an environment
 
-1. Create a Python 3.12 environment and install `requirements.txt`.
-2. Extract the bundled `data/EuroSAT_RGB.zip` from the repository root with `python -m zipfile -e data/EuroSAT_RGB.zip data`. Skip extraction if `data/EuroSAT_RGB/Forest` already exists from a complete extraction.
-3. Run these commands at the repository root.
+Use Python 3.12:
 
-```text
-python manifest.py --data-root data/EuroSAT_RGB --output-dir artifacts/manifest
-python baseline.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --output-dir artifacts/baseline
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-The manifest checks exact decoded-image duplicates. Verified geographic separation and near-duplicate screening remain open. The baseline fits its scaler on each training fold and tunes bins and k by development macro-F1. The paired robustness pilot below uses `bins_per_channel` and `k` from the `selected_config` in `baseline_metrics.json`.
+Install a PyTorch/Torchvision build that matches the environment. The [PyTorch installer](https://pytorch.org/get-started/locally/) can generate the appropriate CPU or CUDA command. A CUDA build is recommended for CNN training and FGSM evaluation.
 
-```text
+### 2. Prepare the data
+
+The EuroSAT RGB archive is bundled in `data/EuroSAT_RGB.zip`. From the repository root:
+
+```powershell
+python -m zipfile -e data/EuroSAT_RGB.zip data
+```
+
+Verify that `data/EuroSAT_RGB/Forest`, `HerbaceousVegetation`, `River`, and `SeaLake` exist. Extraction can be skipped if the folder is already complete.
+
+### 3. Build the reproducible manifest
+
+```powershell
+python manifest.py --data-root data/EuroSAT_RGB --output-dir artifacts/manifest
+```
+
+This creates the development/test partition and the three development folds in `artifacts/manifest/manifest.csv`.
+
+## Run inference and evaluation
+
+Run commands from the repository root.
+
+### k-NN baseline
+
+Run three-fold cross-validation and save metrics and pooled predictions:
+
+```powershell
+python baseline.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --output-dir artifacts/baseline-cv
+```
+
+The baseline tunes 16/32 histogram bins and k = 3/5/9 using development macro-F1.
+
+### k-NN robustness stress test
+
+Evaluate paired 200-image brightness and blur samples from development fold 0:
+
+```powershell
 python dev_stress.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --output-dir artifacts/dev-stress --fold 0 --bins 16 --k 3
 ```
 
-The pilot tests both brightness levels and both blur levels on the same development images and records changes from their clean versions.
+### ResNet-18 inference/evaluation
 
-For the CNN pilot, install a matching PyTorch and Torchvision build from the [PyTorch installer](https://pytorch.org/get-started/locally/). A CUDA build can use the GPU. This command trains one head epoch and one last-block epoch on the same development fold used for the pilot comparison.
+Train and evaluate one head epoch, then fine-tune `layer4` for one epoch on each fold:
 
-```text
-python cnn_pilot.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --output-dir artifacts/cnn-pilot --fold 0 --head-epochs 1 --finetune-epochs 1
+```powershell
+python cnn_pilot.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --output-dir artifacts/cnn-cv/fold-0 --fold 0 --head-epochs 1 --finetune-epochs 1
+python cnn_pilot.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --output-dir artifacts/cnn-cv/fold-1 --fold 1 --head-epochs 1 --finetune-epochs 1
+python cnn_pilot.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --output-dir artifacts/cnn-cv/fold-2 --fold 2 --head-epochs 1 --finetune-epochs 1
 ```
 
-Evaluate a saved CNN checkpoint with untargeted FGSM on its development validation fold.
-The same ResNet-18-generated perturbed patches are scored by both ResNet-18 and the
-project's k-NN baseline (not a k-means model). k-NN is fit on the other two development
-folds using the selected 16-bin, k=3 configuration by default. Epsilon is measured in RGB
-intensity values from 0 to 1 on each source 64x64 patch pixel; the attack backpropagates
-through resizing and ImageNet normalization. The report gives clean and adversarial
-accuracy, macro-F1, and attack success rate among images each model classified correctly
-before the attack. Adversarial RGB values are rounded to uint8 for the baseline's histogram
-and Sobel feature extraction; the CNN sees that same uint8 patch. Epsilon is rounded down to
-whole pixel steps, and the report records the effective epsilon for each requested value.
+The scripts save the best head and `layer4` checkpoints and validation predictions under each fold output directory.
 
-```text
-python cnn_fgsm.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --checkpoint artifacts/cnn-pilot/layer4_best.pt --output artifacts/cnn-fgsm/fgsm_metrics.json --fold 0 --epsilons 0 0.01 0.03 0.05 0.1 --knn-bins 16 --knn-k 3
+### FGSM evaluation
+
+Evaluate an untargeted FGSM attack against a saved ResNet-18 checkpoint and compare the same perturbed patches with k-NN:
+
+```powershell
+python cnn_fgsm.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --checkpoint artifacts/cnn-cv/fold-0/layer4_best.pt --output artifacts/cnn-fgsm/fold-0.json --fold 0 --epsilons 0 0.01 0.03 0.05 0.1 --knn-bins 16 --knn-k 3
 ```
 
-This robustness estimate uses development data only. Do not select final settings based on the reserved test split.
+Repeat with fold 1 or 2 by selecting the matching checkpoint and output path. The result reports clean and adversarial accuracy, macro-F1, and attack success rate.
 
-All current metrics are developmental. Preserve the held-out partition until the pipeline and evaluation protocol are frozen. For the final report, run all planned CNN folds and preprocessing comparisons, complete the boundary-case review, and record matched inference timing before drawing conclusions against the held-out targets.
+### Automated FGSM tests
 
-## Dataset attribution
+```powershell
+python -m unittest test_cnn_fgsm.py
+```
 
-The bundled ZIP is the original EuroSAT RGB release by Patrick Helber, Benjamin Bischke, Andreas Dengel, and Damian Borth. The [published archive](https://zenodo.org/records/7711810) contains 27,000 JPEGs across ten classes and has MD5 `f46e308c4d50d4bf32fedad2d3d62f3b`. The project uses the four classes listed above. EuroSAT is distributed under the [MIT license](data/EuroSAT-LICENSE.txt).
+### Plot perturbation examples
+
+Generate a pyplot grid comparing clean patches with brightness changes, Gaussian blur, and FGSM. Each image is annotated with the k-NN and ResNet-18 predicted class and whether it is correct:
+
+```powershell
+python visualize_perturbations.py
+```
+
+By default, the script saves `artifacts/perturbation_examples.png` using one sample from each class in development fold 0 and the saved fold-0 `layer4` checkpoint. Set `--device cpu` if you do not have a CUDA-capable setup.
+
+To compare FGSM examples across several epsilon strengths for two images per class, run:
+
+```powershell
+python visualize_fgsm_attacks.py
+```
+
+This saves attacked-image and amplified-difference plots plus a CSV of k-NN and ResNet-18 predictions. Adjust the image count or strengths with `--images-per-class` and `--epsilons`.
+
+## Main results
+
+All values below are developmental; the reserved test split was not used. We pooled the confusion matrices from all three development validation folds (9,775 out-of-fold predictions) before calculating metrics. Macro precision, recall, and F1 are unweighted means across the four classes; zero-division values are set to zero.
+
+| Model and evaluation | Images | Accuracy | Macro precision | Macro recall | Macro F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| k-NN, 16 bins, k = 3 | 9,775 | 93.65% | 93.74% | 93.40% | 93.49% |
+| ResNet-18, head-only | 9,775 | 96.04% | 96.19% | 96.05% | 96.07% |
+| ResNet-18, `layer4` + head fine-tuned | 9,775 | 98.85% | 98.86% | 98.83% | 98.84% |
+
+### Per-class metrics: k-NN vs fine-tuned ResNet-18
+
+| Class | k-NN precision | Recall | F1 | ResNet-18 precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Forest | 93.09% | 97.73% | 95.35% | 98.56% | 99.33% | 98.95% |
+| Herbaceous vegetation | 90.71% | 96.16% | 93.36% | 98.40% | 98.75% | 98.57% |
+| River | 93.06% | 87.76% | 90.34% | 99.05% | 98.16% | 98.61% |
+| Sea/lake | 98.08% | 91.96% | 94.92% | 99.45% | 99.06% | 99.25% |
+
+### k-NN paired stress results
+
+| Condition | Accuracy | Macro-F1 |
+| --- | ---: | ---: |
+| Clean, 200-image fold-0 sample | 93.5% | 0.9355 |
+| 0.7x brightness | 47.5% | 0.4141 |
+| 1.3x brightness | 59.0% | 0.5681 |
+| Gaussian blur, sigma = 1 pixel | 90.0% | 0.8998 |
+| Gaussian blur, sigma = 2 pixels | 77.0% | 0.7629 |
+
+### FGSM results pooled across three development folds
+
+FGSM is generated against ResNet-18; both models are evaluated on the same perturbed uint8 RGB patches. Epsilon is quantized down to whole 8-bit pixel steps. Attack success rate is the fraction of each model's clean-correct images that become incorrect after perturbation.
+
+| Effective epsilon | Model | Accuracy | Macro precision | Macro recall | Macro F1 | Attack success |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 0.0000 | ResNet-18 | 98.84% | 98.85% | 98.82% | 98.83% | 0.00% |
+| 0.0000 | k-NN | 93.65% | 93.74% | 93.40% | 93.49% | 0.00% |
+| 0.0078 | ResNet-18 | 23.01% | 19.59% | 23.58% | 21.10% | 76.75% |
+| 0.0078 | k-NN | 88.50% | 89.92% | 88.45% | 88.32% | 6.42% |
+| 0.0275 | ResNet-18 | 39.39% | 31.23% | 39.21% | 32.31% | 60.23% |
+| 0.0275 | k-NN | 64.10% | 71.98% | 64.36% | 61.34% | 33.15% |
+| 0.0471 | ResNet-18 | 42.20% | 38.66% | 41.63% | 34.20% | 57.43% |
+| 0.0471 | k-NN | 35.38% | 46.82% | 35.66% | 24.78% | 63.55% |
+| 0.0980 | ResNet-18 | 37.64% | 31.94% | 37.10% | 29.55% | 62.13% |
+| 0.0980 | k-NN | 26.73% | 21.04% | 25.97% | 14.22% | 72.53% |
+
+The FGSM values are pooled from the saved reports in `artifacts/cnn-fgsm/`. The fold-0 ResNet-18 clean confusion matrix in the FGSM report differs by one prediction from its saved CNN cross-validation report; the FGSM table uses the FGSM report's own clean baseline. Full per-class and attack metrics are in [evaluation_metrics.json](artifacts/evaluation_metrics.json).
+
+## Dataset and limitations
+
+The project uses 11,500 EuroSAT RGB patches: 9,775 development images and 1,725 reserved test images. No exact decoded-pixel duplicates cross the splits. The [EuroSAT RGB archive](https://zenodo.org/records/7711810) contains 27,000 images across ten published classes; this project uses four classes. EuroSAT is distributed under the [MIT license](data/EuroSAT-LICENSE.txt).
+
+The manifest does not perform near-duplicate screening or verify geographic metadata for spatial separation. Development metrics are suitable for tuning and comparison, not as final test estimates. The held-out partition should remain untouched until preprocessing and model choices are frozen.
 
 Contains modified Copernicus Sentinel data (EuroSAT release, 2018). See the [Copernicus Sentinel Data Legal Notice](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice).
+
+## AI use statement
+
+We used AI assistance to help draft documentation, inspect and organize experiment output, and identify implementation and validation issues. Team members directed the work, reviewed repository changes, ran the experiments, and verified the reported metrics and commands.
