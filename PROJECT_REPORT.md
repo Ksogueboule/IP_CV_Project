@@ -171,4 +171,4 @@ The [README](README.md) explains how to run the demo and reproduce training and 
 
 ## Acknowledgment of AI use
 
-AI assistance helped implement and run the final evaluation and preprocessing comparison, review example patches, and compile the report and figures from the saved outputs. The team chose the project, delivered the earlier milestones, and developed the original pipelines. The final report and experiment outputs are available for team review.
+AI assistance helped implement and run the final evaluation and preprocessing comparison, review example patches, and compile the figures from the saved outputs. The team chose the project, delivered the earlier milestones, and developed the original pipelines.

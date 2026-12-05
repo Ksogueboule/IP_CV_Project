@@ -1,8 +1,54 @@
 # Satellite Region Classifier for Natural Land Cover
 
-Team 6 compares a color-histogram and Sobel-feature k-nearest-neighbors baseline against an ImageNet-pretrained ResNet-18 CNN on four EuroSAT natural land-cover classes: forest, herbaceous vegetation, river, and sea/lake. The project compares the models on shared development folds and a reserved test split, then measures sensitivity to brightness, blur, and FGSM perturbations.
+ECE 492 Team 6 · Joseph Minogue and Kadin Sawyer Yemi Ogueboule
 
-[Read the PF4 report](PROJECT_REPORT.md) for the reserved test results, development comparisons, robustness analysis, and limitations. The [report assets](report_assets/) contain result summaries and figures.
+Can a pretrained CNN improve on a simple image-processing baseline for classifying 64 × 64 satellite images? We compare k-nearest neighbors (kNN) with ResNet-18 on the forest, herbaceous vegetation, river, and sea/lake classes in EuroSAT. [PF4 final report](PROJECT_REPORT.md)
+
+## Video
+
+Submitted on Kritik.
+
+## Final pipeline
+
+1. Split the 11,500 EuroSAT images into three development folds and a 1,725-image held-out set. A decoded-pixel hash check found zero exact duplicates. [Frozen manifest](report_assets/frozen_manifest.csv)
+2. Keep kNN inputs at 64 × 64. Resize the whole patch to 224 × 224 and apply ImageNet normalization for ResNet-18. Use random flips during CNN training.
+3. Build and scale 50 features from RGB histograms and Sobel-gradient statistics, then classify with kNN using 16 histogram bins per channel and k = 3.
+4. Train a new four-class head on an ImageNet-pretrained ResNet-18 for one epoch, then fine-tune `layer4` and the head for one epoch.
+5. Freeze the model settings, fit both final models on all 9,775 development images, and score the same 1,725 held-out images. Evaluate brightness and blur on a paired subset. [Frozen protocol](report_assets/frozen_protocol.json)
+
+## Held-out results
+
+| Model | Accuracy | Macro-F1 |
+| --- | ---: | ---: |
+| Histogram/Sobel kNN baseline | 94.78% | 0.9466 |
+| Fine-tuned ResNet-18 | 98.49% | 0.9851 |
+| Proposal threshold | 90.00% | 0.8500 |
+
+ResNet-18 exceeded both proposal thresholds and beat the baseline by 3.71 percentage points in accuracy. River recall rose from 89.07% to 98.67%. [Final metrics](report_assets/final_test_metrics.json) · [Held-out predictions](report_assets/final_test_predictions.csv) · [Confusion matrices](report_assets/heldout_confusion_matrices.png)
+
+## Failure analysis
+
+On the same 200 held-out images, kNN reached **48.0%** accuracy at 0.7× brightness, while ResNet-18 reached **95.5%**. At Gaussian blur σ = 2 pixels, kNN reached **77.0%** and ResNet-18 fell to **35.0%**. Both models correctly classified all 11 visually selected vegetation–water boundary patches. Ten were rivers, which limits what that sample can tell us about other classes. [Paired stress results](report_assets/stress_metrics.json) · [Boundary review](report_assets/boundary_metrics.json)
+
+![Held-out River_1313 shown clean, darkened to 0.7× brightness, and blurred at σ = 2 pixels](report_assets/river_1313_failure.png)
+
+| River_1313 condition | kNN prediction | ResNet-18 prediction |
+| --- | --- | --- |
+| Clean | River | River |
+| 0.7× brightness | Herbaceous vegetation | River |
+| Gaussian blur, σ = 2 pixels | River | Sea/lake |
+
+Darkening may shift the RGB histograms used by kNN. Blur may erase spatial detail that helps ResNet-18 distinguish a river from a wider body of water. These are hypotheses based on the paired example and aggregate results.
+
+## Key decisions and use of AI
+
+AI helped structure the plan, propose comparisons, and document the final evaluation. [PF2 Stage 2 planning and validation](PF2%20-%20Planning%20and%20Validation.pdf)
+
+1. We added a head-only comparison. Fine-tuning increased development accuracy from **96.03%** to **98.81%**. [Development metrics](report_assets/evaluation_metrics.json)
+2. We checked the AI review's wording, which implied the model required 224 × 224 inputs. The default Torchvision weight transform resizes to 256 pixels and center-crops to 224. We chose to resize directly to 224 × 224 to preserve the full satellite patch and retained ImageNet normalization. [Torchvision ResNet-18 documentation](https://docs.pytorch.org/vision/0.22/models/generated/torchvision.models.resnet18.html)
+3. We kept the parameter search small and fixed the CNN schedule. A development-only comparison showed that gamma correction and mild smoothing did not improve kNN, so we kept the original patches. [Preprocessing comparison](report_assets/ablation_metrics.json)
+
+We verified the final metrics against the saved predictions, checked that every prediction matched the held-out manifest, and confirmed the checkpoints still matched the hashes recorded before testing. [Verification record](report_assets/verification.json)
 
 ## Setup
 
@@ -104,7 +150,7 @@ To compare FGSM examples across several epsilon strengths for two images per cla
 
 This saves attacked-image and amplified-difference plots plus a CSV of k-NN and ResNet-18 predictions. Adjust the image count or strengths with `--images-per-class` and `--epsilons`.
 
-## PF4 final evaluation
+### PF4 final evaluation
 
 The final protocol fixes seed 42, kNN with 16 bins per channel and k = 3, and ResNet-18 with one head epoch followed by one last-block epoch. Both models fit all 9,775 development images. The evaluator saves the fitted models before scoring the 1,725 reserved test images, then measures a paired brightness/blur subset and single-image latency.
 
@@ -114,12 +160,7 @@ The final protocol fixes seed 42, kNN with 16 bins per channel and k = 3, and Re
 
 Use a fresh output directory for each independent run. On CPU, set `--device cpu`; training and latency can differ from the reported CUDA run. The output includes the protocol, model hashes, predictions, stress metrics, and timing samples. To try the new checkpoints with the demo, pass `--model-dir artifacts/final-repro`.
 
-| Reserved test, 1,725 patches | Accuracy | Macro-F1 |
-| --- | --- | --- |
-| Histogram/Sobel kNN | 94.78% | 0.9466 |
-| Fine-tuned ResNet-18 | 98.49% | 0.9851 |
-
-See the [saved final metrics](report_assets/final_test_metrics.json), [held-out predictions](report_assets/final_test_predictions.csv), [paired stress results](report_assets/stress_metrics.json), and [timing samples](report_assets/latency_samples.csv).
+See the [single-image timing samples](report_assets/latency_samples.csv) for the submitted measurements.
 
 ### Development-only preprocessing comparison
 
@@ -134,7 +175,3 @@ The project uses 11,500 EuroSAT RGB patches: 9,775 development images and 1,725 
 The manifest does not perform near-duplicate screening or verify geographic metadata for spatial separation. Development scores describe tuning and cross-validation. The reserved test comparison uses fixed settings and the original split.
 
 Contains modified Copernicus Sentinel data (EuroSAT release, 2018). See the [Copernicus Sentinel Data Legal Notice](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice).
-
-## AI use statement
-
-AI assistance helped implement, run, and document the final evaluation and preprocessing comparison. See the report for the project disclosure.
