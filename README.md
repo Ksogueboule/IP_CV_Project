@@ -4,27 +4,6 @@ Team 6 compares a color-histogram and Sobel-feature k-nearest-neighbors baseline
 
 [Read the comprehensive project report](PROJECT_REPORT.md) for methodology, detailed metrics, robustness analysis, limitations, and references.
 
-## Run the PF4 demo
-
-This branch includes the frozen kNN and ResNet-18 models and three sample images. The demo prints both predictions for five cases. It runs on CPU and needs Python 3.12.
-
-From the repository root in Windows PowerShell:
-
-~~~powershell
-python -m venv .venv
-$python = ".\.venv\Scripts\python.exe"
-& $python -m pip install -r requirements.txt
-& $python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
-& $python demo_predict.py --examples
-~~~
-
-On Linux, use the same commands with the virtual environment executable at .venv/bin/python. On macOS, install the PyTorch pair from the default pip index by omitting the --index-url option. See the [official PyTorch 2.7.1 setup instructions](https://pytorch.org/get-started/previous-versions/#v271) for platform-specific commands.
-
-After setup, Windows users can also double-click [Run-PF4-Demo.cmd](Run-PF4-Demo.cmd) or use **Ctrl+Shift+B** to run the build task in a trusted VS Code workspace.
-
-Both models classify all three clean samples correctly. The darkened and blurred River inputs show one error from each model. The demo verifies the model hashes and runs inference directly using the bundled inputs.
-
-
 ## Video
 
 [Watch the project video](TODO_VIDEO_URL)

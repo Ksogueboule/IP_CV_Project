@@ -1,4 +1,3 @@
-# Install the CPU or CUDA PyTorch and Torchvision pair as shown in README.md.
 numpy==2.5.4
 pillow==13.0.0
 scipy==1.18.1
