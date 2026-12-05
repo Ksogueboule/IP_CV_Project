@@ -1,0 +1,115 @@
+{
+  "reviewed_at_utc": "2026-12-04T23:46:58.764575+00:00",
+  "sampling_plan_sha256": "8b74f5b9d503518e48a564a0286fd0b17c3fd4fc796ee4ed884c296493d1d4ba",
+  "candidate_count": 48,
+  "qualifying_count": 11,
+  "qualification": "Visual review of IDs and 64x64 RGB images only. No predictions opened before recording judgments.",
+  "scope": "Exploratory subset. No adjudication or region mask. Cannot estimate general boundary performance.",
+  "included": [
+    {
+      "id": "B12",
+      "path": "SeaLake/SeaLake_1391.jpg",
+      "true_label": "SeaLake",
+      "visual_note": "Dark textured shore on the left meets smooth water inside the patch."
+    },
+    {
+      "id": "B16",
+      "path": "River/River_1354.jpg",
+      "true_label": "River",
+      "visual_note": "Green vegetation and field edges trace both banks of the river."
+    },
+    {
+      "id": "B18",
+      "path": "River/River_1420.jpg",
+      "true_label": "River",
+      "visual_note": "Textured vegetation on the right borders the blue-gray river."
+    },
+    {
+      "id": "B21",
+      "path": "River/River_2020.jpg",
+      "true_label": "River",
+      "visual_note": "Green fields border the light sediment-rich river and side channel."
+    },
+    {
+      "id": "B25",
+      "path": "River/River_663.jpg",
+      "true_label": "River",
+      "visual_note": "Vegetated right bank meets the dark river inside the patch."
+    },
+    {
+      "id": "B26",
+      "path": "River/River_1085.jpg",
+      "true_label": "River",
+      "visual_note": "Dark tree cover closely borders the sinuous green river."
+    },
+    {
+      "id": "B31",
+      "path": "River/River_384.jpg",
+      "true_label": "River",
+      "visual_note": "Green riparian strip follows the dark curved channel."
+    },
+    {
+      "id": "B37",
+      "path": "River/River_2238.jpg",
+      "true_label": "River",
+      "visual_note": "Green banks border the diagonal water channel."
+    },
+    {
+      "id": "B38",
+      "path": "River/River_2439.jpg",
+      "true_label": "River",
+      "visual_note": "Fields and vegetated banks surround the dark blue channel."
+    },
+    {
+      "id": "B41",
+      "path": "River/River_2129.jpg",
+      "true_label": "River",
+      "visual_note": "A wide blue river meets textured trees and scrub on the east bank."
+    },
+    {
+      "id": "B45",
+      "path": "River/River_354.jpg",
+      "true_label": "River",
+      "visual_note": "Broad river borders a densely vegetated bank and a small side channel."
+    }
+  ],
+  "excluded_ids": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08",
+    "B09",
+    "B10",
+    "B11",
+    "B13",
+    "B14",
+    "B15",
+    "B17",
+    "B19",
+    "B20",
+    "B22",
+    "B23",
+    "B24",
+    "B27",
+    "B28",
+    "B29",
+    "B30",
+    "B32",
+    "B33",
+    "B34",
+    "B35",
+    "B36",
+    "B39",
+    "B40",
+    "B42",
+    "B43",
+    "B44",
+    "B46",
+    "B47",
+    "B48"
+  ]
+}

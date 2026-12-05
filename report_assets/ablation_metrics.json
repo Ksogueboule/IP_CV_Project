@@ -1,0 +1,733 @@
+{
+  "evaluation_set": "development",
+  "protocol": "Preprocess both training and validation at 64x64 for each variant. Fit the scaler and kNN on each training fold only, then pool validation predictions. No holdout patches were loaded. This comparison did not change the frozen test model.",
+  "config": {
+    "bins_per_channel": 16,
+    "k": 3,
+    "distance": "euclidean"
+  },
+  "class_order": [
+    "Forest",
+    "HerbaceousVegetation",
+    "River",
+    "SeaLake"
+  ],
+  "results": {
+    "unmodified": {
+      "pooled": {
+        "n_images": 9775,
+        "accuracy": 0.9364705882352942,
+        "macro_f1": 0.9349098478516742,
+        "per_class_recall": {
+          "Forest": 0.9772549019607844,
+          "HerbaceousVegetation": 0.9615686274509804,
+          "River": 0.8776470588235294,
+          "SeaLake": 0.9196078431372549
+        },
+        "per_class_support": {
+          "Forest": 2550,
+          "HerbaceousVegetation": 2550,
+          "River": 2125,
+          "SeaLake": 2550
+        },
+        "confusion_matrix": [
+          [
+            2492,
+            19,
+            11,
+            28
+          ],
+          [
+            19,
+            2452,
+            72,
+            7
+          ],
+          [
+            44,
+            205,
+            1865,
+            11
+          ],
+          [
+            122,
+            27,
+            56,
+            2345
+          ]
+        ]
+      },
+      "by_fold": [
+        {
+          "fold": 0,
+          "n_images": 3258,
+          "accuracy": 0.9349294045426643,
+          "macro_f1": 0.9330174811874796,
+          "per_class_recall": {
+            "Forest": 0.98,
+            "HerbaceousVegetation": 0.9635294117647059,
+            "River": 0.8714689265536724,
+            "SeaLake": 0.9141176470588235
+          },
+          "per_class_support": {
+            "Forest": 850,
+            "HerbaceousVegetation": 850,
+            "River": 708,
+            "SeaLake": 850
+          },
+          "confusion_matrix": [
+            [
+              833,
+              5,
+              5,
+              7
+            ],
+            [
+              3,
+              819,
+              27,
+              1
+            ],
+            [
+              17,
+              70,
+              617,
+              4
+            ],
+            [
+              46,
+              5,
+              22,
+              777
+            ]
+          ]
+        },
+        {
+          "fold": 1,
+          "n_images": 3258,
+          "accuracy": 0.9422958870472683,
+          "macro_f1": 0.9410383893103368,
+          "per_class_recall": {
+            "Forest": 0.9776470588235294,
+            "HerbaceousVegetation": 0.9694117647058823,
+            "River": 0.8912429378531074,
+            "SeaLake": 0.9223529411764706
+          },
+          "per_class_support": {
+            "Forest": 850,
+            "HerbaceousVegetation": 850,
+            "River": 708,
+            "SeaLake": 850
+          },
+          "confusion_matrix": [
+            [
+              831,
+              6,
+              3,
+              10
+            ],
+            [
+              8,
+              824,
+              16,
+              2
+            ],
+            [
+              14,
+              58,
+              631,
+              5
+            ],
+            [
+              40,
+              7,
+              19,
+              784
+            ]
+          ]
+        },
+        {
+          "fold": 2,
+          "n_images": 3259,
+          "accuracy": 0.9321877876649279,
+          "macro_f1": 0.9306992376874849,
+          "per_class_recall": {
+            "Forest": 0.9741176470588235,
+            "HerbaceousVegetation": 0.951764705882353,
+            "River": 0.8702397743300423,
+            "SeaLake": 0.9223529411764706
+          },
+          "per_class_support": {
+            "Forest": 850,
+            "HerbaceousVegetation": 850,
+            "River": 709,
+            "SeaLake": 850
+          },
+          "confusion_matrix": [
+            [
+              828,
+              8,
+              3,
+              11
+            ],
+            [
+              8,
+              809,
+              29,
+              4
+            ],
+            [
+              13,
+              77,
+              617,
+              2
+            ],
+            [
+              36,
+              15,
+              15,
+              784
+            ]
+          ]
+        }
+      ]
+    },
+    "gamma_0.8": {
+      "pooled": {
+        "n_images": 9775,
+        "accuracy": 0.9340153452685422,
+        "macro_f1": 0.9326116366152942,
+        "per_class_recall": {
+          "Forest": 0.9729411764705882,
+          "HerbaceousVegetation": 0.9603921568627451,
+          "River": 0.8795294117647059,
+          "SeaLake": 0.9141176470588235
+        },
+        "per_class_support": {
+          "Forest": 2550,
+          "HerbaceousVegetation": 2550,
+          "River": 2125,
+          "SeaLake": 2550
+        },
+        "confusion_matrix": [
+          [
+            2481,
+            16,
+            17,
+            36
+          ],
+          [
+            26,
+            2449,
+            65,
+            10
+          ],
+          [
+            52,
+            195,
+            1869,
+            9
+          ],
+          [
+            137,
+            26,
+            56,
+            2331
+          ]
+        ]
+      },
+      "by_fold": [
+        {
+          "fold": 0,
+          "n_images": 3258,
+          "accuracy": 0.9330877839165131,
+          "macro_f1": 0.9317919002562824,
+          "per_class_recall": {
+            "Forest": 0.9811764705882353,
+            "HerbaceousVegetation": 0.9552941176470588,
+            "River": 0.882768361581921,
+            "SeaLake": 0.9047058823529411
+          },
+          "per_class_support": {
+            "Forest": 850,
+            "HerbaceousVegetation": 850,
+            "River": 708,
+            "SeaLake": 850
+          },
+          "confusion_matrix": [
+            [
+              834,
+              7,
+              3,
+              6
+            ],
+            [
+              10,
+              812,
+              26,
+              2
+            ],
+            [
+              22,
+              60,
+              625,
+              1
+            ],
+            [
+              52,
+              10,
+              19,
+              769
+            ]
+          ]
+        },
+        {
+          "fold": 1,
+          "n_images": 3258,
+          "accuracy": 0.9340085942295887,
+          "macro_f1": 0.9324165780905356,
+          "per_class_recall": {
+            "Forest": 0.9694117647058823,
+            "HerbaceousVegetation": 0.9647058823529412,
+            "River": 0.8757062146892656,
+            "SeaLake": 0.9164705882352941
+          },
+          "per_class_support": {
+            "Forest": 850,
+            "HerbaceousVegetation": 850,
+            "River": 708,
+            "SeaLake": 850
+          },
+          "confusion_matrix": [
+            [
+              824,
+              3,
+              7,
+              16
+            ],
+            [
+              10,
+              820,
+              18,
+              2
+            ],
+            [
+              15,
+              70,
+              620,
+              3
+            ],
+            [
+              42,
+              6,
+              23,
+              779
+            ]
+          ]
+        },
+        {
+          "fold": 2,
+          "n_images": 3259,
+          "accuracy": 0.934949370972691,
+          "macro_f1": 0.9336353137950938,
+          "per_class_recall": {
+            "Forest": 0.9682352941176471,
+            "HerbaceousVegetation": 0.9611764705882353,
+            "River": 0.8801128349788434,
+            "SeaLake": 0.9211764705882353
+          },
+          "per_class_support": {
+            "Forest": 850,
+            "HerbaceousVegetation": 850,
+            "River": 709,
+            "SeaLake": 850
+          },
+          "confusion_matrix": [
+            [
+              823,
+              6,
+              7,
+              14
+            ],
+            [
+              6,
+              817,
+              21,
+              6
+            ],
+            [
+              15,
+              65,
+              624,
+              5
+            ],
+            [
+              43,
+              10,
+              14,
+              783
+            ]
+          ]
+        }
+      ]
+    },
+    "gamma_1.2": {
+      "pooled": {
+        "n_images": 9775,
+        "accuracy": 0.9324808184143223,
+        "macro_f1": 0.9310151580168062,
+        "per_class_recall": {
+          "Forest": 0.9776470588235294,
+          "HerbaceousVegetation": 0.9588235294117647,
+          "River": 0.8767058823529412,
+          "SeaLake": 0.9074509803921569
+        },
+        "per_class_support": {
+          "Forest": 2550,
+          "HerbaceousVegetation": 2550,
+          "River": 2125,
+          "SeaLake": 2550
+        },
+        "confusion_matrix": [
+          [
+            2493,
+            16,
+            14,
+            27
+          ],
+          [
+            23,
+            2445,
+            73,
+            9
+          ],
+          [
+            45,
+            206,
+            1863,
+            11
+          ],
+          [
+            152,
+            29,
+            55,
+            2314
+          ]
+        ]
+      },
+      "by_fold": [
+        {
+          "fold": 0,
+          "n_images": 3258,
+          "accuracy": 0.9352363413136894,
+          "macro_f1": 0.9337370934564432,
+          "per_class_recall": {
+            "Forest": 0.9835294117647059,
+            "HerbaceousVegetation": 0.9552941176470588,
+            "River": 0.882768361581921,
+            "SeaLake": 0.9105882352941177
+          },
+          "per_class_support": {
+            "Forest": 850,
+            "HerbaceousVegetation": 850,
+            "River": 708,
+            "SeaLake": 850
+          },
+          "confusion_matrix": [
+            [
+              836,
+              4,
+              3,
+              7
+            ],
+            [
+              7,
+              812,
+              29,
+              2
+            ],
+            [
+              16,
+              63,
+              625,
+              4
+            ],
+            [
+              51,
+              7,
+              18,
+              774
+            ]
+          ]
+        },
+        {
+          "fold": 1,
+          "n_images": 3258,
+          "accuracy": 0.937998772252916,
+          "macro_f1": 0.936518852234773,
+          "per_class_recall": {
+            "Forest": 0.9776470588235294,
+            "HerbaceousVegetation": 0.9670588235294117,
+            "River": 0.8813559322033898,
+            "SeaLake": 0.9164705882352941
+          },
+          "per_class_support": {
+            "Forest": 850,
+            "HerbaceousVegetation": 850,
+            "River": 708,
+            "SeaLake": 850
+          },
+          "confusion_matrix": [
+            [
+              831,
+              5,
+              6,
+              8
+            ],
+            [
+              8,
+              822,
+              18,
+              2
+            ],
+            [
+              17,
+              62,
+              624,
+              5
+            ],
+            [
+              46,
+              6,
+              19,
+              779
+            ]
+          ]
+        },
+        {
+          "fold": 2,
+          "n_images": 3259,
+          "accuracy": 0.92420988033139,
+          "macro_f1": 0.9228067781339676,
+          "per_class_recall": {
+            "Forest": 0.971764705882353,
+            "HerbaceousVegetation": 0.9541176470588235,
+            "River": 0.8660084626234132,
+            "SeaLake": 0.8952941176470588
+          },
+          "per_class_support": {
+            "Forest": 850,
+            "HerbaceousVegetation": 850,
+            "River": 709,
+            "SeaLake": 850
+          },
+          "confusion_matrix": [
+            [
+              826,
+              7,
+              5,
+              12
+            ],
+            [
+              8,
+              811,
+              26,
+              5
+            ],
+            [
+              12,
+              81,
+              614,
+              2
+            ],
+            [
+              55,
+              16,
+              18,
+              761
+            ]
+          ]
+        }
+      ]
+    },
+    "gaussian_0.5": {
+      "pooled": {
+        "n_images": 9775,
+        "accuracy": 0.9337084398976983,
+        "macro_f1": 0.9322356712040738,
+        "per_class_recall": {
+          "Forest": 0.972156862745098,
+          "HerbaceousVegetation": 0.9596078431372549,
+          "River": 0.8776470588235294,
+          "SeaLake": 0.9160784313725491
+        },
+        "per_class_support": {
+          "Forest": 2550,
+          "HerbaceousVegetation": 2550,
+          "River": 2125,
+          "SeaLake": 2550
+        },
+        "confusion_matrix": [
+          [
+            2479,
+            22,
+            12,
+            37
+          ],
+          [
+            19,
+            2447,
+            73,
+            11
+          ],
+          [
+            42,
+            205,
+            1865,
+            13
+          ],
+          [
+            130,
+            27,
+            57,
+            2336
+          ]
+        ]
+      },
+      "by_fold": [
+        {
+          "fold": 0,
+          "n_images": 3258,
+          "accuracy": 0.9333947206875384,
+          "macro_f1": 0.9317128118393707,
+          "per_class_recall": {
+            "Forest": 0.9776470588235294,
+            "HerbaceousVegetation": 0.9564705882352941,
+            "River": 0.8813559322033898,
+            "SeaLake": 0.9094117647058824
+          },
+          "per_class_support": {
+            "Forest": 850,
+            "HerbaceousVegetation": 850,
+            "River": 708,
+            "SeaLake": 850
+          },
+          "confusion_matrix": [
+            [
+              831,
+              5,
+              5,
+              9
+            ],
+            [
+              4,
+              813,
+              32,
+              1
+            ],
+            [
+              14,
+              65,
+              624,
+              5
+            ],
+            [
+              49,
+              6,
+              22,
+              773
+            ]
+          ]
+        },
+        {
+          "fold": 1,
+          "n_images": 3258,
+          "accuracy": 0.9349294045426643,
+          "macro_f1": 0.9336629968882171,
+          "per_class_recall": {
+            "Forest": 0.9647058823529412,
+            "HerbaceousVegetation": 0.9658823529411765,
+            "River": 0.8813559322033898,
+            "SeaLake": 0.9188235294117647
+          },
+          "per_class_support": {
+            "Forest": 850,
+            "HerbaceousVegetation": 850,
+            "River": 708,
+            "SeaLake": 850
+          },
+          "confusion_matrix": [
+            [
+              820,
+              9,
+              4,
+              17
+            ],
+            [
+              7,
+              821,
+              17,
+              5
+            ],
+            [
+              14,
+              63,
+              624,
+              7
+            ],
+            [
+              44,
+              6,
+              19,
+              781
+            ]
+          ]
+        },
+        {
+          "fold": 2,
+          "n_images": 3259,
+          "accuracy": 0.9328014728444308,
+          "macro_f1": 0.9313752266882047,
+          "per_class_recall": {
+            "Forest": 0.9741176470588235,
+            "HerbaceousVegetation": 0.9564705882352941,
+            "River": 0.8702397743300423,
+            "SeaLake": 0.92
+          },
+          "per_class_support": {
+            "Forest": 850,
+            "HerbaceousVegetation": 850,
+            "River": 709,
+            "SeaLake": 850
+          },
+          "confusion_matrix": [
+            [
+              828,
+              8,
+              3,
+              11
+            ],
+            [
+              8,
+              813,
+              24,
+              5
+            ],
+            [
+              14,
+              77,
+              617,
+              1
+            ],
+            [
+              37,
+              15,
+              16,
+              782
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

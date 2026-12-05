@@ -4,5 +4,22 @@ __pycache__/
 /data/*
 !/data/EuroSAT_RGB.zip
 !/data/EuroSAT-LICENSE.txt
-/artifacts/
+/artifacts/*
+!/artifacts/demo/
+/artifacts/demo/*
+!/artifacts/demo/inputs/
+/artifacts/demo/inputs/**/*
+!/artifacts/demo/inputs/Forest/
+!/artifacts/demo/inputs/Forest/Forest_1.jpg
+!/artifacts/demo/inputs/River/
+!/artifacts/demo/inputs/River/River_1313.jpg
+!/artifacts/demo/inputs/SeaLake/
+!/artifacts/demo/inputs/SeaLake/SeaLake_1.jpg
+!/artifacts/final/
+/artifacts/final/*
+!/artifacts/final/TEST_EXPOSURE_STARTED.json
+!/artifacts/final/knn_final.joblib
+!/artifacts/final/layer4_final.pt
+/output/
+/tmp/
 

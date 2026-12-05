@@ -1,0 +1,19 @@
+{
+  "verified_at_utc": "2026-12-04T23:53:22.067224+00:00",
+  "all_checks_passed": true,
+  "checks": {
+    "prediction_count_1725": true,
+    "knn_confusion_matches_csv": true,
+    "knn_accuracy_matches_csv": true,
+    "knn_macro_f1_matches_csv": true,
+    "resnet18_confusion_matches_csv": true,
+    "resnet18_accuracy_matches_csv": true,
+    "resnet18_macro_f1_matches_csv": true,
+    "layer4_final.pt_unchanged_since_test_exposure": true,
+    "knn_final.joblib_unchanged_since_test_exposure": true,
+    "exactly_manifest_test_paths": true,
+    "script_matches_frozen_protocol": true,
+    "complete_marker_exists": true
+  },
+  "scope": "Saved-output validation only; no additional model training or inference"
+}

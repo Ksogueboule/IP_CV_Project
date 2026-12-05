@@ -1,204 +1,174 @@
 # Satellite Region Classifier for Natural Land Cover
 
-**Team 6 — Development evaluation report**
+**Team 6** · Joseph Minogue and Kadin Sawyer Yemi Ogueboule
+
+December 4, 2026 · PF4 final report
 
 ## Abstract
 
-This project compares a hand-engineered color-histogram/Sobel k-nearest-neighbors (k-NN) classifier with an ImageNet-pretrained ResNet-18 for four EuroSAT RGB land-cover classes: forest, herbaceous vegetation, river, and sea/lake. On pooled three-fold development predictions, the selected k-NN baseline reaches 93.65% accuracy and 93.49% macro-F1. Fine-tuning the ResNet-18 `layer4` block and classification head reaches 98.85% accuracy and 98.84% macro-F1. Robustness experiments show that the k-NN baseline is sensitive to large brightness changes and blur, while an untargeted fast gradient sign method (FGSM) attack generated against ResNet-18 can substantially reduce the performance of both models.
+We compared a color histogram and Sobel k-nearest-neighbors (kNN) classifier with an ImageNet-pretrained ResNet-18 on four EuroSAT RGB classes. On 1,725 held-out images, kNN achieved 94.78% accuracy and 0.9466 macro-F1. ResNet-18 achieved 98.49% accuracy and 0.9851 macro-F1. We also evaluated brightness, blur, latency, and boundary cases.
 
-These are development results, not final test estimates. The reserved 1,725-image test partition has not been evaluated. In particular, model and baseline settings were selected using the development folds, so the results below should not be presented as held-out generalization performance.
+## 1. Task and data
 
-## 1. Task and scope
+The classifier assigns a 64 × 64 overhead RGB patch to forest, herbaceous vegetation, river, or sea/lake. These surface labels can help organize imagery for environmental mapping. Our targets were **at least 90% test accuracy and 0.85 test macro-F1**, with an improvement over kNN.
 
-Given a single overhead 64 x 64 RGB image patch, predict one of four visible land-cover labels:
+EuroSAT contains Sentinel-2 image patches from Europe [1]. We used four of the ten original classes. The split reserves 15% per class, with three stratified, group-aware development folds (3,258, 3,258, and 3,259 patches) generated using seed 42.
 
-1. Forest
-2. Herbaceous vegetation
-3. River
-4. Sea/lake
-
-These are image-level surface categories, not complete ecological biome labels. The proposal set targets of at least 90% test accuracy and 0.85 test macro-F1; these were goals, not achieved test results. Development scores exceed those thresholds, but the held-out test set must remain unused until the pipeline and evaluation protocol are frozen.
-
-## 2. Dataset and split protocol
-
-The project uses the four-class subset of the EuroSAT RGB dataset. The source subset contains 11,500 64 x 64 RGB JPEGs.
-
-| Class | Total | Development | Reserved test |
-| --- | ---: | ---: | ---: |
+| Label | Total | Development | Reserved test |
+| --- | --- | --- | --- |
 | Forest | 3,000 | 2,550 | 450 |
 | Herbaceous vegetation | 3,000 | 2,550 | 450 |
 | River | 2,500 | 2,125 | 375 |
 | Sea/lake | 3,000 | 2,550 | 450 |
 | **Total** | **11,500** | **9,775** | **1,725** |
 
-With seed 42, the manifest assigns 15% of each class to the reserved test partition. The remaining development data is divided into three stratified, group-aware folds. Each fold is used once for validation while the other two folds are used for training. The fold sizes are 3,258, 3,258, and 3,259 images.
+The manifest hashes decoded RGB pixels with SHA-256 and found zero exact duplicates. The split does not establish geographic independence. Near-duplicate and neighboring scenes could occur across partitions.
 
-Images are grouped by SHA-256 hashes of decoded RGB pixels. The inventory found no exact duplicates, so no images were removed. The hash-based grouping prevents exact pixel duplicates from crossing partitions; it does **not** screen near duplicates or ensure geographic separation. No verified geolocation metadata was available.
+## 2. Models
 
-## 3. Models and training
+**kNN.** Each patch produces normalized RGB histograms and two Sobel-gradient magnitude statistics (mean and standard deviation). Three-fold development macro-F1 selected 16 bins/channel and Euclidean k = 3 from 16/32 bins and k = 3/5/9. That configuration yields 50 features. Each scaler is fit only to its training data.
 
-### 3.1 Histogram/Sobel k-NN baseline
+**ResNet-18.** The CNN uses Torchvision ImageNet weights [2] and a new four-output classification head. We resize the whole patch bilinearly to 224 × 224 and apply ImageNet normalization. During training only, each axis is independently flipped with probability 0.5. We train the head for one epoch at learning rate 0.001 and then fine-tune the last block and head for one epoch at 0.0001. Both phases use Adam, cross-entropy, batch size 32, and weight decay 0.0001. Frozen backbone blocks retain their batch normalization statistics.
 
-For each image, the baseline extracts:
+<!-- pagebreak -->
 
-- Per-channel RGB color histograms, evaluated at 16 or 32 bins per channel.
-- Mean and standard deviation of grayscale Sobel-gradient magnitude.
+## 3. Development experiments
 
-The resulting feature vectors contain 50 values for the 16-bin configuration and 98 values for the 32-bin configuration. A `StandardScaler` is fit on each training fold only. Euclidean k-NN is evaluated with k = 3, 5, and 9; the selected configuration is 16 bins per channel and k = 3, chosen by mean development-fold macro-F1. No test images are used to fit, tune, or score the baseline.
+Each model trained on two folds and predicted the third. We pooled the confusion matrices for all 9,775 out-of-fold predictions from the regenerated runs. Accuracy counts the fraction correct. Macro-F1 averages each class's F1 equally, where F1 is the harmonic mean of precision and recall. Since development results guided model choices, the reserved test is the primary performance estimate.
 
-### 3.2 ResNet-18 transfer learning
+| Model | Patches | Accuracy | Macro-F1 |
+| --- | --- | --- | --- |
+| kNN, 16 bins, k = 3 | 9,775 | 93.65% | 0.9349 |
+| ResNet-18, head only | 9,775 | 96.03% | 0.9606 |
+| ResNet-18, fine-tuned | 9,775 | 98.81% | 0.9880 |
 
-The CNN uses Torchvision's ImageNet `IMAGENET1K_V1` ResNet-18 weights with a new four-output fully connected layer. Each source patch is bilinearly resized to 224 x 224 and normalized with the pretrained weights' ImageNet mean and standard deviation.
+Fine-tuning increased pooled accuracy by **5.17 percentage points** over kNN. The most frequent kNN error was river classified as herbaceous vegetation. kNN made that error on 205 of 2,125 river patches. ResNet-18 made that error on 27 patches.
 
-Training is performed independently on each development fold with seed 42 and batch size 32:
+### Preprocessing comparison
 
-1. Train the new classification head for one epoch while freezing the feature extractor (Adam, learning rate 0.001).
-2. Restore the best head checkpoint, unfreeze `layer4` and the head, and train for one epoch (Adam, learning rate 0.0001 for both parameter groups).
+We compared unmodified patches, gamma correction at 0.8 and 1.2, and Gaussian smoothing at σ = 0.5 pixel. For each condition we applied the transform at 64 × 64 to both training and validation patches, then fit the same kNN configuration separately in each fold. Gamma used normalized RGB intensities raised to the specified power. Gaussian filtering operated independently on each channel with reflection padding. The development-only comparison kept the holdout untouched and showed no gain from these transforms.
 
-Both phases use cross-entropy loss and weight decay 0.0001. Training uses independent horizontal and vertical flips, each with probability 0.5. The reported `layer4` model is the fine-tuned model, not the head-only checkpoint.
+| Development kNN input | Accuracy | Macro-F1 |
+| --- | --- | --- |
+| Unmodified | 93.65% | 0.9349 |
+| Gamma 0.8 | 93.40% | 0.9326 |
+| Gamma 1.2 | 93.25% | 0.9310 |
+| Gaussian σ = 0.5 px | 93.37% | 0.9322 |
 
-## 4. Metrics and aggregation
+## 4. Reserved test protocol
 
-For a class, precision is TP / (TP + FP), recall is TP / (TP + FN), and F1 is the harmonic mean of precision and recall. Macro precision, recall, and F1 are unweighted means across the four classes; zero-division values are set to zero.
+We fixed seed 42, the existing partition, unmodified inputs, the kNN configuration, and the one-plus-one epoch CNN schedule before scoring the reserved set. We fit both final models on all 9,775 development patches and saved their trained state. CNN training ended after the fixed two phases, using the final epoch checkpoint. Both models scored the same 1,725 test patches once. The frozen protocol includes the manifest hash, model settings and software versions.
 
-Clean-model metrics below are computed after summing the three development-fold confusion matrices, giving 9,775 out-of-fold predictions. This pooled approach gives each development image one validation prediction. It is not independent of model/configuration selection: the baseline configuration was selected on these same folds, and the CNN checkpoint was selected using fold validation performance.
+<!-- pagebreak -->
 
-## 5. Clean development results
+## 5. Reserved test results
 
-| Model | Images | Accuracy | Macro precision | Macro recall | Macro F1 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| k-NN, 16 bins, k = 3 | 9,775 | 93.65% | 93.74% | 93.40% | 93.49% |
-| ResNet-18, head-only | 9,775 | 96.04% | 96.19% | 96.05% | 96.07% |
-| ResNet-18, `layer4` + head fine-tuned | 9,775 | 98.85% | 98.86% | 98.83% | 98.84% |
+| Model | Patches | Accuracy | Macro-F1 |
+| --- | --- | --- | --- |
+| Histogram/Sobel kNN | 1,725 | 94.78% | 0.9466 |
+| Fine-tuned ResNet-18 | 1,725 | 98.49% | 0.9851 |
 
-Fine-tuning improves pooled accuracy by 5.21 percentage points and macro-F1 by 5.35 points over the selected k-NN baseline.
+ResNet-18 exceeded the proposal targets and improved on kNN by **3.71 percentage points** in accuracy and **3.84 percentage points** in macro-F1.
 
-### Per-class precision, recall, and F1
+| Class | Test support | kNN recall | ResNet-18 recall |
+| --- | --- | --- | --- |
+| Forest | 450 | 98.00% | 98.22% |
+| Herbaceous vegetation | 450 | 96.89% | 97.56% |
+| River | 375 | 89.07% | 98.67% |
+| Sea/lake | 450 | 94.22% | 99.56% |
 
-| Class | k-NN precision | Recall | F1 | Fine-tuned ResNet precision | Recall | F1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Forest | 93.09% | 97.73% | 95.35% | 98.56% | 99.33% | 98.95% |
-| Herbaceous vegetation | 90.71% | 96.16% | 93.36% | 98.40% | 98.75% | 98.57% |
-| River | 93.06% | 87.76% | 90.34% | 99.05% | 98.16% | 98.61% |
-| Sea/lake | 98.08% | 91.96% | 94.92% | 99.45% | 99.06% | 99.25% |
+Both confusion matrices use true classes as rows and predicted classes as columns. kNN labeled 34 of the 375 held-out river patches as herbaceous vegetation. ResNet-18 labeled 0 that way.
 
-### Confusion matrices
+### Histogram/Sobel kNN counts
 
-Rows are true labels and columns are predicted labels. Class order is Forest, Herbaceous vegetation, River, Sea/lake.
+| True label | Forest | Herbaceous | River | Sea/lake |
+| --- | --- | --- | --- | --- |
+| Forest | 441 | 4 | 1 | 4 |
+| Herbaceous vegetation | 7 | 436 | 6 | 1 |
+| River | 6 | 34 | 334 | 1 |
+| Sea/lake | 14 | 3 | 9 | 424 |
 
-**Selected k-NN**
+### Fine-tuned ResNet-18 counts
 
-| True \ Predicted | Forest | Herbaceous | River | Sea/lake |
-| --- | ---: | ---: | ---: | ---: |
-| Forest | 2,492 | 19 | 11 | 28 |
-| Herbaceous | 19 | 2,452 | 72 | 7 |
-| River | 44 | 205 | 1,865 | 11 |
-| Sea/lake | 122 | 27 | 56 | 2,345 |
+| True label | Forest | Herbaceous | River | Sea/lake |
+| --- | --- | --- | --- | --- |
+| Forest | 442 | 3 | 1 | 4 |
+| Herbaceous vegetation | 5 | 439 | 2 | 4 |
+| River | 0 | 0 | 370 | 5 |
+| Sea/lake | 1 | 0 | 1 | 448 |
 
-**Fine-tuned ResNet-18**
 
-| True \ Predicted | Forest | Herbaceous | River | Sea/lake |
-| --- | ---: | ---: | ---: | ---: |
-| Forest | 2,533 | 12 | 1 | 4 |
-| Herbaceous | 22 | 2,518 | 4 | 6 |
-| River | 8 | 27 | 2,086 | 4 |
-| Sea/lake | 7 | 2 | 15 | 2,526 |
+### Single-image inference latency
 
-The most frequent baseline confusion is river classified as herbaceous vegetation (205 of 2,125 river patches). Fine-tuning reduces this error to 27 of 2,125 in its pooled development predictions.
+Each timed call started with the same decoded RGB patches in host memory. The measurement includes preprocessing and returning a prediction, with 10 warm-up images and 100 timed calls per model (25 per class). kNN ran on the CPU with two native threads, while ResNet-18 ran on the RTX 3080 Ti Laptop GPU and included host-to-device transfer. This compares the tested deployment paths and excludes file decoding.
 
-## 6. Image perturbation experiments
+| Model | Median | 95th percentile | Mean |
+| --- | --- | --- | --- |
+| kNN (CPU) | 3.64 ms | 4.16 ms | 3.61 ms |
+| ResNet-18 (GPU) | 5.10 ms | 7.03 ms | 5.50 ms |
 
-### 6.1 Brightness and blur
+<!-- pagebreak -->
 
-The paired stress pilot uses 200 images from development fold 0 (50 per class), with the k-NN classifier trained on the other two development folds. Brightness multipliers are applied to RGB values with clipping; Gaussian blur uses the stated sigma in pixels at the original 64 x 64 resolution.
+## 6. Image perturbations and failure cases
 
-| Condition | Accuracy | Macro-F1 |
-| --- | ---: | ---: |
-| Clean | 93.50% | 93.55% |
-| Brightness x0.7 | 47.50% | 41.41% |
-| Brightness x1.3 | 59.00% | 56.81% |
-| Gaussian blur, sigma = 1 px | 90.00% | 89.98% |
-| Gaussian blur, sigma = 2 px | 77.00% | 76.29% |
+### Brightness and blur on the reserved test subset
 
-This pilot suggests the selected k-NN baseline is much more sensitive to brightness shifts than to mild blur. It is a single-fold, 200-image sample and does not establish full-dataset or CNN robustness.
+We sampled 50 test patches per class with seed 42. Both models received the same 200 source patches under all five conditions. At 64 × 64 we scaled RGB brightness with rounding and clipping, or Gaussian-blurred each image with reflection padding. The stress conditions test sensitivity to input changes with the final models fixed.
 
-### 6.2 FGSM robustness
+| Condition | kNN accuracy | kNN macro-F1 | ResNet accuracy | ResNet macro-F1 |
+| --- | --- | --- | --- | --- |
+| Clean | 92.50% | 0.9250 | 99.50% | 0.9950 |
+| Brightness ×0.7 | 48.00% | 0.3927 | 95.50% | 0.9553 |
+| Brightness ×1.3 | 58.00% | 0.5532 | 99.50% | 0.9950 |
+| Blur σ = 1 px | 85.50% | 0.8537 | 65.50% | 0.5895 |
+| Blur σ = 2 px | 77.00% | 0.7662 | 35.00% | 0.2603 |
 
-Untargeted FGSM gradients are computed against the ResNet-18 on the original 64 x 64 RGB inputs. Epsilon is a per-channel intensity bound in [0, 1], then rounded down to whole 8-bit pixel steps. The same quantized adversarial patch is evaluated by ResNet-18 and k-NN. k-NN is trained on the two folds outside each validation fold. The k-NN results therefore measure transfer of an attack optimized for ResNet-18, not a k-NN-specific attack.
+At 0.7× brightness, kNN accuracy changed from 92.50% to 48.00%. ResNet-18 retained 95.50% accuracy under that shift, but fell to 35.00% at σ = 2 px, versus 77.00% for kNN. In this sample, the CNN handled brightness changes better and was more sensitive to blur.
 
-Confusion matrices and attack-success counts are pooled across the three fold reports. Attack success rate is computed separately for each model: among images that model classified correctly at epsilon 0, the fraction misclassified after the attack.
+![Figure 1. Accuracy on the same 200 reserved patches under five input conditions.](report_assets/heldout_paired_stress.png)
 
-| Effective epsilon | Model | Accuracy | Macro precision | Macro recall | Macro F1 | Attack success |
-| ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 0.0000 | ResNet-18 | 98.84% | 98.85% | 98.82% | 98.83% | 0.00% |
-| 0.0000 | k-NN | 93.65% | 93.74% | 93.40% | 93.49% | 0.00% |
-| 0.0078 | ResNet-18 | 23.01% | 19.59% | 23.58% | 21.10% | 76.75% |
-| 0.0078 | k-NN | 88.50% | 89.92% | 88.45% | 88.32% | 6.42% |
-| 0.0275 | ResNet-18 | 39.39% | 31.23% | 39.21% | 32.31% | 60.23% |
-| 0.0275 | k-NN | 64.10% | 71.98% | 64.36% | 61.34% | 33.15% |
-| 0.0471 | ResNet-18 | 42.20% | 38.66% | 41.63% | 34.20% | 57.43% |
-| 0.0471 | k-NN | 35.38% | 46.82% | 35.66% | 24.78% | 63.55% |
-| 0.0980 | ResNet-18 | 37.64% | 31.94% | 37.10% | 29.55% | 62.13% |
-| 0.0980 | k-NN | 26.73% | 21.04% | 25.97% | 14.22% | 72.53% |
+### Vegetation–water boundary review
 
-The attack sharply lowers ResNet-18 performance at the smallest nonzero effective epsilon. At larger strengths, both classifiers degrade, and the k-NN classifier's attack-success rate exceeds ResNet-18's at the two largest tested levels. These results are specific to this model, dataset split, preprocessing, and attack procedure; they do not measure performance under adaptive attacks against k-NN or under adversarial training.
+We sampled 48 reserved patches (12 per class, seed 42). Reviewing images before joining predictions, we included 11 patches with visible water and vegetation meeting inside the patch. Ten carry the river label and one carries the sea/lake label. Both classifiers correctly labeled all 11 qualifying patches. The small sample and strong river representation limit conclusions about boundary performance.
 
-The stored fold-0 ResNet-18 epsilon-zero confusion matrix differs by one prediction from the saved CNN cross-validation report. The FGSM table uses the FGSM reports' own clean baseline; the clean-model section uses the CNN cross-validation reports.
+![Figure 2. Three visually selected vegetation–water boundary patches from the reserved test review.](report_assets/boundary_examples.png)
 
-### Visual examples
+<!-- pagebreak -->
 
-The following figures show example outputs, not aggregate performance estimates.
+## 7. Adversarial perturbations on development folds
 
-![Clean and common image perturbations with k-NN and ResNet-18 predictions](artifacts/perturbation_examples.png)
+We ran untargeted FGSM [3] against each fold's fine-tuned ResNet-18 in original 64 × 64 RGB pixel space and evaluated both classifiers on identical quantized patches. Effective ε is reported in [0, 1] intensity units after rounding the bound down to whole 8-bit steps. kNN is evaluated for transfer of the perturbation computed on ResNet-18. Attack success is the fraction of each model's own clean-correct patches that became incorrect.
 
-![FGSM attacks at multiple epsilon values with model predictions](artifacts/fgsm_examples_by_epsilon.png)
+| Effective ε | kNN accuracy | kNN success rate | ResNet accuracy | ResNet success rate |
+| --- | --- | --- | --- | --- |
+| 0.0000 | 93.65% | 0.00% | 98.81% | 0.00% |
+| 0.0078 | 88.45% | 6.43% | 23.02% | 76.74% |
+| 0.0275 | 64.17% | 33.07% | 39.49% | 60.11% |
+| 0.0471 | 35.32% | 63.61% | 42.47% | 57.14% |
+| 0.0980 | 26.71% | 72.53% | 37.74% | 61.99% |
 
-![FGSM perturbation differences amplified four times](artifacts/fgsm_examples_by_epsilon_deltas.png)
+ResNet-18 accuracy dropped sharply at the smallest nonzero ε and varied nonmonotonically across the larger settings. The kNN transfer results follow a different pattern as ε increases. FGSM uses its own ε = 0 reference, which matched the pooled clean CNN development matrix in the regenerated run.
 
-The FGSM example figures contain two development images per class and requested epsilon values 0.005, 0.01, 0.02, 0.03, 0.05, 0.1, and 0.2. The difference figure is amplified for visibility; it is not the attack magnitude shown at its original scale.
+![Figure 3. Pooled development accuracy and attack success across effective epsilon values.](report_assets/fgsm_accuracy_and_attack_success.png)
 
-## 7. Discussion
+The report assets include the [example patches](report_assets/fgsm_examples_by_epsilon.png) and [amplified pixel differences](report_assets/fgsm_examples_by_epsilon_deltas.png) for inspection.
 
-On clean development data, the fine-tuned ResNet-18 substantially outperforms the selected feature-based baseline. The largest remaining baseline issue is river/herbaceous confusion, consistent with those classes sharing visual characteristics in RGB patches. Fine-tuning improves all four per-class F1 scores in these development results.
+<!-- pagebreak -->
 
-The robustness experiments reveal a trade-off not captured by clean accuracy alone. The k-NN baseline is strongly affected by brightness scaling and moderate blur. Under ResNet-targeted FGSM, k-NN retains more clean accuracy than ResNet-18 at the smallest tested epsilon, but its performance also falls at stronger perturbations. The attacks are intentionally adversarial and should not be interpreted as ordinary sensor or acquisition noise.
+## 8. Conclusion and limitations
 
-## 8. Limitations and next steps
+On the reserved split, the fine-tuned CNN improved clean classification and reduced river-to-herbaceous confusion. Brightness and blur exposed model behavior that clean accuracy alone did not capture. The comparison covers four categories in European Sentinel-2 RGB imagery. Performance on other regions, sensors, acquisition conditions, and infrared bands remains unmeasured. Exact pixel hashing does not exclude neighboring or near-duplicate scenes. Results use a single fixed seed and a short CNN schedule. Training variability remains unmeasured. The preprocessing comparison was performed for kNN. A follow-up study could screen for near duplicates, use spatially separated validation, and repeat training across seeds.
 
-- **No final test evaluation:** the reserved test partition has not been scored. Freeze preprocessing, model settings, and evaluation procedures before reporting test performance.
-- **Development tuning bias:** the selected k-NN configuration and CNN checkpoint use development-fold validation performance. The pooled scores are useful for development comparison, but are not independent final estimates.
-- **Limited training schedule:** the CNN uses one epoch per phase. Longer training, repeated seeds, calibration, and confidence intervals have not been evaluated.
-- **Incomplete robustness coverage:** brightness and blur were tested only for k-NN on a 200-image fold-0 sample. CNN brightness/blur evaluation and full-fold stress analysis remain future work.
-- **FGSM scope:** attacks are generated against ResNet-18; this does not represent attacks optimized for k-NN, iterative attacks, physical perturbations, or adversarial training.
-- **Spatial and near-duplicate leakage:** only exact decoded-pixel duplicates were checked. Near duplicates were not screened and geographic separation could not be verified.
-- **Limited domain:** EuroSAT is European Sentinel-2 RGB imagery. Results do not establish worldwide performance, performance on other sensors, or behavior under heavy clouds, snow/ice, or infrared inputs.
-- **Timing not reported:** matched inference latency and throughput were not measured.
-- **Boundary review incomplete:** a systematic review of vegetation-water boundary errors has not been completed.
+## Reproducibility
 
-Recommended next steps are to freeze the pipeline, document the remaining robustness and boundary analyses, measure matched inference timing, and evaluate the reserved test set once. If spatial metadata can be obtained, a spatially separated evaluation would provide a stronger generalization test.
+The [README](README.md) explains how to run the demo and reproduce training and evaluation. The repository includes the data archive, the [frozen manifest](report_assets/frozen_manifest.csv), and the two frozen classifiers. `final_evaluate.py` fits and scores the final models. `preprocess_ablation.py` evaluates the four development-only kNN preprocessing conditions. The [report assets](report_assets/) contain the dated protocol, held-out predictions, performance summaries, and figures. The final experiment used Python 3.12, PyTorch 2.7.1 with CUDA 12.8, Torchvision 0.22.1, and scikit-learn 1.9.1. The [run protocol](report_assets/frozen_protocol.json) records the exact software versions and manifest hash.
 
-## 9. Reproducibility
+## References
 
-See the [README](README.md) for environment setup, dependency installation, dataset extraction, and complete command options. The principal commands from the repository root are:
+1. P. Helber, B. Bischke, A. Dengel, and D. Borth, “EuroSAT: A Novel Dataset and Deep Learning Benchmark for Land Use and Land Cover Classification,” 2019. [Paper](https://arxiv.org/abs/1709.00029) · [RGB dataset](https://zenodo.org/records/7711810). EuroSAT is distributed under the [MIT license](data/EuroSAT-LICENSE.txt). Contains modified Copernicus Sentinel data (EuroSAT release, 2018).
+2. Torchvision, [ResNet-18 and pretrained weights](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html).
+3. I. J. Goodfellow, J. Shlens, and C. Szegedy, “Explaining and Harnessing Adversarial Examples,” 2015. [Paper](https://arxiv.org/abs/1412.6572).
 
-```powershell
-python manifest.py --data-root data/EuroSAT_RGB --output-dir artifacts/manifest
-python baseline.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --output-dir artifacts/baseline-cv
-python cnn_pilot.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --output-dir artifacts/cnn-cv/fold-0 --fold 0 --head-epochs 1 --finetune-epochs 1
-python dev_stress.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --output-dir artifacts/dev-stress --fold 0 --bins 16 --k 3
-python cnn_fgsm.py --manifest artifacts/manifest/manifest.csv --data-root data/EuroSAT_RGB --checkpoint artifacts/cnn-cv/fold-0/layer4_best.pt --output artifacts/cnn-fgsm/fold-0.json --fold 0 --epsilons 0 0.01 0.03 0.05 0.1 --knn-bins 16 --knn-k 3
-```
+## Acknowledgment of AI use
 
-Repeat CNN training and FGSM evaluation for folds 1 and 2. The report's derived precision, recall, F1, and pooled FGSM metrics are saved in [evaluation_metrics.json](artifacts/evaluation_metrics.json). Re-run `python -m unittest test_cnn_fgsm.py` to execute the focused FGSM tests.
-
-## 10. Dataset attribution and references
-
-The dataset is EuroSAT RGB by Patrick Helber, Benjamin Bischke, Andreas Dengel, and Damian Borth. The source archive includes 27,000 images across ten classes; this project uses the four classes listed above. EuroSAT is distributed under the [MIT license](data/EuroSAT-LICENSE.txt). The imagery contains modified Copernicus Sentinel data (EuroSAT release, 2018); see the [Copernicus Sentinel Data Legal Notice](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice).
-
-1. P. Helber et al., “[EuroSAT: A Novel Dataset and Deep Learning Benchmark for Land Use and Land Cover Classification](https://arxiv.org/abs/1709.00029),” 2019. Dataset archive: [Zenodo](https://zenodo.org/records/7711810).
-2. PyTorch/Torchvision, [ResNet-18 model documentation](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html).
-3. I. Goodfellow, J. Shlens, and C. Szegedy, “[Explaining and Harnessing Adversarial Examples](https://arxiv.org/abs/1412.6572),” 2015.
-
-## AI use statement
-
-AI assistance was used to help draft and organize documentation, inspect experiment outputs, and identify implementation and validation issues. Team members directed the project, reviewed the changes, ran experiments, and checked the reported metrics and commands.
+AI assistance helped implement and run the final evaluation and preprocessing comparison, review example patches, and compile the figures from the saved outputs. The team chose the project, delivered the earlier milestones, and developed the original pipelines.
