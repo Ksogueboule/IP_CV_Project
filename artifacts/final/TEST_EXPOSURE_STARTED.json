@@ -1,0 +1,8 @@
+{
+  "started_at_utc": "2026-12-04T23:51:37.000865+00:00",
+  "frozen_model_sha256": {
+    "layer4_final.pt": "928d76ddb0d321b0be5a5e59802ebae60c8e57fa31c31ef988e5424da3498de7",
+    "knn_final.joblib": "0ee5d5be6cfcffc001da86e60db57f1edf21c8486a7a5ece6d3aa784ff5cb98a"
+  },
+  "rule": "No further training or model selection after this marker"
+}

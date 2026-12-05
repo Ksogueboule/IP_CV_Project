@@ -1,0 +1,1302 @@
+{
+  "schema_version": "pf4-regenerated-development-v1",
+  "provenance": {
+    "status": "Fresh development runs regenerated on December 4, 2026; not recovered original teammate output",
+    "generated_at_utc": "2026-12-04T23:57:11.967903+00:00",
+    "source_git_commit": "538e2b5ef62c4cba85f1f685f70249af9be67eae",
+    "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+    "packages": {
+      "torch": "2.7.1+cu128",
+      "torchvision": "0.22.1+cu128",
+      "scikit-learn": "1.9.1",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "pillow": "12.3.0"
+    },
+    "manifest_sha256": "b6ace1601e13b12f58319032d188fd5933af7d6280e5d6e251be706c495bece0",
+    "holdout_images_loaded_by_these_commands": false,
+    "training": "Every fold independently reinitializes ImageNet ResNet-18, seed 42, batch 32, one head epoch then one layer4+head epoch",
+    "validation_numerics": "cnn_pilot uses CUDA autocast; cnn_fgsm uses float32 and its own clean baseline",
+    "source_sha256": {
+      "report_assets/frozen_manifest.csv": "b6ace1601e13b12f58319032d188fd5933af7d6280e5d6e251be706c495bece0",
+      "baseline.py": "c136b1e92548edd0e052ac9bddbd922b413dc0c1c740376b594271eb595e7f3b",
+      "cnn_pilot.py": "584a5bd8af482cf9a74f525bd473cf8c1fc70b9c666e4a838825bc0c04ca5d86",
+      "cnn_fgsm.py": "ba84dd6641bf29319fc16c7a6eea0acd4b7015994b3b09d5eaf1b5c8d35af7b8",
+      "visualize_perturbations.py": "4dd817402e681b52fe6143158136400aeeabb752c39f09b593e43e9b19a5bcb3",
+      "visualize_fgsm_attacks.py": "8be6fda2e1527965ba332cf9ae918b4e170d2aaa90b724be0b4260d352a63c1a",
+      "artifacts\\baseline-cv\\baseline_metrics.json": "d1c7b2465f0497c826e121aaae6a1fe421afef24383676fcab4197649ffd8465",
+      "artifacts\\baseline-cv\\baseline_predictions.csv": "3f304839155f7ab7317f8bac1ccb7c25cf8a9b01e0ac6748df5d0a49fe2fda41",
+      "artifacts\\cnn-cv\\fold-0\\cnn_metrics.json": "8d24d83ee1c7fca3d88b305c0253bdb97ff07edbb97b9aadfabb712532990638",
+      "artifacts\\cnn-cv\\fold-0\\head_predictions.csv": "d48bd73ae0d6d63e914d0f596f0f08744a62394cb2c57a0f61a64b909edcfe6a",
+      "artifacts\\cnn-cv\\fold-0\\head_best.pt": "22b9ad1a28b76ccb398f751748eaf0d8be902d880f9a802d13ecd39aca5fcfd0",
+      "artifacts\\cnn-cv\\fold-0\\layer4_predictions.csv": "f28a3d8bb6cc55d479c2dc1c62a9857f335926344fd42e4ca29721a8bc13c597",
+      "artifacts\\cnn-cv\\fold-0\\layer4_best.pt": "6c5d874ede84206889881ccb0437fc4bac994929b8d65c281a7cdf7329a5836f",
+      "artifacts\\cnn-fgsm\\fold-0.json": "dfbea41deab724e66ec4bec0c65d5ce3a8c6ec88cbfcaf868cfd3fda3fda9606",
+      "artifacts\\cnn-cv\\fold-1\\cnn_metrics.json": "726e1cce5743d8750f5d90c1cf4c5dded26a612c6a26c73767f48f440e514b0d",
+      "artifacts\\cnn-cv\\fold-1\\head_predictions.csv": "606d26e105a1844fce5baaa939dfb732741f3071d9b7b497b38f4b48a4ac41fc",
+      "artifacts\\cnn-cv\\fold-1\\head_best.pt": "b3f8144a0bf63283eb3ac4c2b7ea8b561781d16433d4b4206beddee66fed4801",
+      "artifacts\\cnn-cv\\fold-1\\layer4_predictions.csv": "e7c1d813199246f49c0648fcfc490a8faed33b778c7aa7663cf430de713b5165",
+      "artifacts\\cnn-cv\\fold-1\\layer4_best.pt": "a18595b3db327e6b3e573567be1edd265db0beb3f5c09a9fa8ec2b0f1221c1b6",
+      "artifacts\\cnn-fgsm\\fold-1.json": "5279952bd545f0536e11c2fdb1e1e573ba8cc48861c932bc54970c12194735c4",
+      "artifacts\\cnn-cv\\fold-2\\cnn_metrics.json": "d4cc0a5994f857d2679f38a67995415300285de1860d4e066988e92b0952ebf4",
+      "artifacts\\cnn-cv\\fold-2\\head_predictions.csv": "7351f745a1affd1f36f3ba66bcad0817bfabd84aee209c3cbc4f41a6988cb2e4",
+      "artifacts\\cnn-cv\\fold-2\\head_best.pt": "0d4e8b44f24d99aa74b78e6e8c81f8727daa5fd906dd7f915543f26e2a36f7ce",
+      "artifacts\\cnn-cv\\fold-2\\layer4_predictions.csv": "f411ea31a4c0d48d2f276288d81c16a51988f3010c8cbeec5b5f248aa502b4c0",
+      "artifacts\\cnn-cv\\fold-2\\layer4_best.pt": "774fc5f7a209389f6dadd4ac5c72b84b398c88c87ce23c520b5f34962d3b569a",
+      "artifacts\\cnn-fgsm\\fold-2.json": "c666b13237e9f5f1d051f8c0b8a7a8599178c88873ae2cf60542177d64032801"
+    }
+  },
+  "class_order": [
+    "Forest",
+    "HerbaceousVegetation",
+    "River",
+    "SeaLake"
+  ],
+  "confusion_matrix_axes": {
+    "rows": "true label",
+    "columns": "predicted label"
+  },
+  "development_cv": {
+    "baseline": {
+      "n_images": 9775,
+      "accuracy": 0.9364705882352942,
+      "macro_precision": 0.9373582288389699,
+      "macro_recall": 0.9340196078431372,
+      "macro_f1": 0.9349098478516742,
+      "per_class": {
+        "Forest": {
+          "precision": 0.9308927904370564,
+          "recall": 0.9772549019607844,
+          "f1": 0.9535106179452841,
+          "support": 2550
+        },
+        "HerbaceousVegetation": {
+          "precision": 0.9071402145763966,
+          "recall": 0.9615686274509804,
+          "f1": 0.9335617742242528,
+          "support": 2550
+        },
+        "River": {
+          "precision": 0.9306387225548902,
+          "recall": 0.8776470588235294,
+          "f1": 0.9033664325502543,
+          "support": 2125
+        },
+        "SeaLake": {
+          "precision": 0.9807611877875366,
+          "recall": 0.9196078431372549,
+          "f1": 0.9492005666869054,
+          "support": 2550
+        }
+      },
+      "confusion_matrix": [
+        [
+          2492,
+          19,
+          11,
+          28
+        ],
+        [
+          19,
+          2452,
+          72,
+          7
+        ],
+        [
+          44,
+          205,
+          1865,
+          11
+        ],
+        [
+          122,
+          27,
+          56,
+          2345
+        ]
+      ]
+    },
+    "head_only": {
+      "n_images": 9775,
+      "accuracy": 0.960306905370844,
+      "macro_precision": 0.96178565946337,
+      "macro_recall": 0.9604313725490196,
+      "macro_f1": 0.9606078523022143,
+      "per_class": {
+        "Forest": {
+          "precision": 0.9180626365622724,
+          "recall": 0.9886274509803922,
+          "f1": 0.9520392749244713,
+          "support": 2550
+        },
+        "HerbaceousVegetation": {
+          "precision": 0.9774590163934426,
+          "recall": 0.9352941176470588,
+          "f1": 0.9559118236472945,
+          "support": 2550
+        },
+        "River": {
+          "precision": 0.967391304347826,
+          "recall": 0.9632941176470589,
+          "f1": 0.9653383635934921,
+          "support": 2125
+        },
+        "SeaLake": {
+          "precision": 0.9842296805499393,
+          "recall": 0.9545098039215686,
+          "f1": 0.9691419470435995,
+          "support": 2550
+        }
+      },
+      "confusion_matrix": [
+        [
+          2521,
+          14,
+          5,
+          10
+        ],
+        [
+          141,
+          2385,
+          14,
+          10
+        ],
+        [
+          23,
+          36,
+          2047,
+          19
+        ],
+        [
+          61,
+          5,
+          50,
+          2434
+        ]
+      ]
+    },
+    "layer4": {
+      "n_images": 9775,
+      "accuracy": 0.9881329923273657,
+      "macro_precision": 0.9882127539140175,
+      "macro_recall": 0.987843137254902,
+      "macro_f1": 0.9880169432317593,
+      "per_class": {
+        "Forest": {
+          "precision": 0.9848367029548989,
+          "recall": 0.9933333333333333,
+          "f1": 0.9890667707926591,
+          "support": 2550
+        },
+        "HerbaceousVegetation": {
+          "precision": 0.9839718530101642,
+          "recall": 0.9870588235294118,
+          "f1": 0.985512920908379,
+          "support": 2550
+        },
+        "River": {
+          "precision": 0.9895586141433318,
+          "recall": 0.9811764705882353,
+          "f1": 0.9853497164461248,
+          "support": 2125
+        },
+        "SeaLake": {
+          "precision": 0.9944838455476753,
+          "recall": 0.9898039215686274,
+          "f1": 0.9921383647798742,
+          "support": 2550
+        }
+      },
+      "confusion_matrix": [
+        [
+          2533,
+          12,
+          1,
+          4
+        ],
+        [
+          23,
+          2517,
+          4,
+          6
+        ],
+        [
+          9,
+          27,
+          2085,
+          4
+        ],
+        [
+          7,
+          2,
+          17,
+          2524
+        ]
+      ]
+    }
+  },
+  "cnn_folds": [
+    {
+      "fold": 0,
+      "train_images": 6517,
+      "validation_images": 3258,
+      "phases": {
+        "head": {
+          "n_images": 3258,
+          "accuracy": 0.9597912829957029,
+          "macro_precision": 0.9617470924538111,
+          "macro_recall": 0.9598778664007976,
+          "macro_f1": 0.9602131288876443,
+          "per_class": {
+            "Forest": {
+              "precision": 0.9133261105092091,
+              "recall": 0.991764705882353,
+              "f1": 0.9509306260575296,
+              "support": 850
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.9766009852216748,
+              "recall": 0.9329411764705883,
+              "f1": 0.9542719614921781,
+              "support": 850
+            },
+            "River": {
+              "precision": 0.9728571428571429,
+              "recall": 0.961864406779661,
+              "f1": 0.9673295454545454,
+              "support": 708
+            },
+            "SeaLake": {
+              "precision": 0.9842041312272175,
+              "recall": 0.9529411764705882,
+              "f1": 0.968320382546324,
+              "support": 850
+            }
+          },
+          "confusion_matrix": [
+            [
+              843,
+              4,
+              1,
+              2
+            ],
+            [
+              48,
+              793,
+              4,
+              5
+            ],
+            [
+              8,
+              13,
+              681,
+              6
+            ],
+            [
+              24,
+              2,
+              14,
+              810
+            ]
+          ]
+        },
+        "layer4": {
+          "n_images": 3258,
+          "accuracy": 0.9892572130141191,
+          "macro_precision": 0.9895930643391205,
+          "macro_recall": 0.9887030574941841,
+          "macro_f1": 0.9891082325108107,
+          "per_class": {
+            "Forest": {
+              "precision": 0.9825581395348837,
+              "recall": 0.9941176470588236,
+              "f1": 0.9883040935672515,
+              "support": 850
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.9836829836829837,
+              "recall": 0.9929411764705882,
+              "f1": 0.9882903981264637,
+              "support": 850
+            },
+            "River": {
+              "precision": 0.9956772334293948,
+              "recall": 0.9759887005649718,
+              "f1": 0.985734664764622,
+              "support": 708
+            },
+            "SeaLake": {
+              "precision": 0.9964539007092199,
+              "recall": 0.991764705882353,
+              "f1": 0.9941037735849056,
+              "support": 850
+            }
+          },
+          "confusion_matrix": [
+            [
+              845,
+              3,
+              1,
+              1
+            ],
+            [
+              6,
+              844,
+              0,
+              0
+            ],
+            [
+              5,
+              10,
+              691,
+              2
+            ],
+            [
+              4,
+              1,
+              2,
+              843
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "train_images": 6517,
+      "validation_images": 3258,
+      "phases": {
+        "head": {
+          "n_images": 3258,
+          "accuracy": 0.9647022713321056,
+          "macro_precision": 0.9657767686798062,
+          "macro_recall": 0.9644657693585909,
+          "macro_f1": 0.9647689370166228,
+          "per_class": {
+            "Forest": {
+              "precision": 0.9282560706401766,
+              "recall": 0.9894117647058823,
+              "f1": 0.9578587699316629,
+              "support": 850
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.976913730255164,
+              "recall": 0.9458823529411765,
+              "f1": 0.9611476389719068,
+              "support": 850
+            },
+            "River": {
+              "precision": 0.97,
+              "recall": 0.9590395480225988,
+              "f1": 0.9644886363636364,
+              "support": 708
+            },
+            "SeaLake": {
+              "precision": 0.9879372738238842,
+              "recall": 0.9635294117647059,
+              "f1": 0.9755807027992853,
+              "support": 850
+            }
+          },
+          "confusion_matrix": [
+            [
+              841,
+              4,
+              3,
+              2
+            ],
+            [
+              39,
+              804,
+              5,
+              2
+            ],
+            [
+              8,
+              15,
+              679,
+              6
+            ],
+            [
+              18,
+              0,
+              13,
+              819
+            ]
+          ]
+        },
+        "layer4": {
+          "n_images": 3258,
+          "accuracy": 0.987415592387968,
+          "macro_precision": 0.9875135354657415,
+          "macro_recall": 0.987056331006979,
+          "macro_f1": 0.9872603144992541,
+          "per_class": {
+            "Forest": {
+              "precision": 0.9803012746234068,
+              "recall": 0.9952941176470588,
+              "f1": 0.9877408056042032,
+              "support": 850
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.9847238542890717,
+              "recall": 0.9858823529411764,
+              "f1": 0.9853027630805409,
+              "support": 850
+            },
+            "River": {
+              "precision": 0.9885877318116976,
+              "recall": 0.9788135593220338,
+              "f1": 0.9836763662171752,
+              "support": 708
+            },
+            "SeaLake": {
+              "precision": 0.99644128113879,
+              "recall": 0.9882352941176471,
+              "f1": 0.9923213230950975,
+              "support": 850
+            }
+          },
+          "confusion_matrix": [
+            [
+              846,
+              2,
+              0,
+              2
+            ],
+            [
+              10,
+              838,
+              1,
+              1
+            ],
+            [
+              4,
+              11,
+              693,
+              0
+            ],
+            [
+              3,
+              0,
+              7,
+              840
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "train_images": 6516,
+      "validation_images": 3259,
+      "phases": {
+        "head": {
+          "n_images": 3259,
+          "accuracy": 0.956428352255293,
+          "macro_precision": 0.9579124405661451,
+          "macro_recall": 0.9569484775574546,
+          "macro_f1": 0.9568349304053063,
+          "per_class": {
+            "Forest": {
+              "precision": 0.9127589967284624,
+              "recall": 0.9847058823529412,
+              "f1": 0.9473684210526315,
+              "support": 850
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.9788819875776398,
+              "recall": 0.9270588235294117,
+              "f1": 0.9522658610271904,
+              "support": 850
+            },
+            "River": {
+              "precision": 0.9594972067039106,
+              "recall": 0.9689703808180536,
+              "f1": 0.9642105263157895,
+              "support": 709
+            },
+            "SeaLake": {
+              "precision": 0.9805115712545676,
+              "recall": 0.9470588235294117,
+              "f1": 0.9634949132256134,
+              "support": 850
+            }
+          },
+          "confusion_matrix": [
+            [
+              837,
+              6,
+              1,
+              6
+            ],
+            [
+              54,
+              788,
+              5,
+              3
+            ],
+            [
+              7,
+              8,
+              687,
+              7
+            ],
+            [
+              19,
+              3,
+              23,
+              805
+            ]
+          ]
+        },
+        "layer4": {
+          "n_images": 3259,
+          "accuracy": 0.9877262964099417,
+          "macro_precision": 0.9875981822633368,
+          "macro_recall": 0.9877673608230315,
+          "macro_f1": 0.9876814154453566,
+          "per_class": {
+            "Forest": {
+              "precision": 0.9917550058892816,
+              "recall": 0.9905882352941177,
+              "f1": 0.9911712772218952,
+              "support": 850
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.983510011778563,
+              "recall": 0.9823529411764705,
+              "f1": 0.9829311359623308,
+              "support": 850
+            },
+            "River": {
+              "precision": 0.9845505617977528,
+              "recall": 0.9887165021156559,
+              "f1": 0.9866291344123856,
+              "support": 709
+            },
+            "SeaLake": {
+              "precision": 0.9905771495877503,
+              "recall": 0.9894117647058823,
+              "f1": 0.9899941141848146,
+              "support": 850
+            }
+          },
+          "confusion_matrix": [
+            [
+              842,
+              7,
+              0,
+              1
+            ],
+            [
+              7,
+              835,
+              3,
+              5
+            ],
+            [
+              0,
+              6,
+              701,
+              2
+            ],
+            [
+              0,
+              1,
+              8,
+              841
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "fgsm": {
+    "scope": "Three development validation folds, 9775 images; untargeted FGSM crafted against ResNet-18, transferred unchanged to kNN",
+    "results": [
+      {
+        "epsilon": 0.0,
+        "effective_epsilon": 0.0,
+        "resnet18": {
+          "n_images": 9775,
+          "accuracy": 0.9881329923273657,
+          "macro_precision": 0.9882127539140175,
+          "macro_recall": 0.987843137254902,
+          "macro_f1": 0.9880169432317593,
+          "per_class": {
+            "Forest": {
+              "precision": 0.9848367029548989,
+              "recall": 0.9933333333333333,
+              "f1": 0.9890667707926591,
+              "support": 2550
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.9839718530101642,
+              "recall": 0.9870588235294118,
+              "f1": 0.985512920908379,
+              "support": 2550
+            },
+            "River": {
+              "precision": 0.9895586141433318,
+              "recall": 0.9811764705882353,
+              "f1": 0.9853497164461248,
+              "support": 2125
+            },
+            "SeaLake": {
+              "precision": 0.9944838455476753,
+              "recall": 0.9898039215686274,
+              "f1": 0.9921383647798742,
+              "support": 2550
+            }
+          },
+          "confusion_matrix": [
+            [
+              2533,
+              12,
+              1,
+              4
+            ],
+            [
+              23,
+              2517,
+              4,
+              6
+            ],
+            [
+              9,
+              27,
+              2085,
+              4
+            ],
+            [
+              7,
+              2,
+              17,
+              2524
+            ]
+          ],
+          "clean_correct_images": 9659,
+          "attack_successes": 0,
+          "attack_success_rate_on_clean_correct": 0.0
+        },
+        "knn": {
+          "n_images": 9775,
+          "accuracy": 0.9364705882352942,
+          "macro_precision": 0.9373582288389699,
+          "macro_recall": 0.9340196078431372,
+          "macro_f1": 0.9349098478516742,
+          "per_class": {
+            "Forest": {
+              "precision": 0.9308927904370564,
+              "recall": 0.9772549019607844,
+              "f1": 0.9535106179452841,
+              "support": 2550
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.9071402145763966,
+              "recall": 0.9615686274509804,
+              "f1": 0.9335617742242528,
+              "support": 2550
+            },
+            "River": {
+              "precision": 0.9306387225548902,
+              "recall": 0.8776470588235294,
+              "f1": 0.9033664325502543,
+              "support": 2125
+            },
+            "SeaLake": {
+              "precision": 0.9807611877875366,
+              "recall": 0.9196078431372549,
+              "f1": 0.9492005666869054,
+              "support": 2550
+            }
+          },
+          "confusion_matrix": [
+            [
+              2492,
+              19,
+              11,
+              28
+            ],
+            [
+              19,
+              2452,
+              72,
+              7
+            ],
+            [
+              44,
+              205,
+              1865,
+              11
+            ],
+            [
+              122,
+              27,
+              56,
+              2345
+            ]
+          ],
+          "clean_correct_images": 9154,
+          "attack_successes": 0,
+          "attack_success_rate_on_clean_correct": 0.0
+        }
+      },
+      {
+        "epsilon": 0.01,
+        "effective_epsilon": 0.00784313725490196,
+        "resnet18": {
+          "n_images": 9775,
+          "accuracy": 0.23017902813299232,
+          "macro_precision": 0.1941926937853396,
+          "macro_recall": 0.23584313725490197,
+          "macro_f1": 0.21053402593110723,
+          "per_class": {
+            "Forest": {
+              "precision": 0.18882466281310212,
+              "recall": 0.30745098039215685,
+              "f1": 0.2339600119367353,
+              "support": 2550
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.2171988618400253,
+              "recall": 0.26941176470588235,
+              "f1": 0.24050411342552075,
+              "support": 2550
+            },
+            "River": {
+              "precision": 0.36784869976359336,
+              "recall": 0.36611764705882355,
+              "f1": 0.36698113207547167,
+              "support": 2125
+            },
+            "SeaLake": {
+              "precision": 0.002898550724637681,
+              "recall": 0.000392156862745098,
+              "f1": 0.000690846286701209,
+              "support": 2550
+            }
+          },
+          "confusion_matrix": [
+            [
+              784,
+              1585,
+              128,
+              53
+            ],
+            [
+              811,
+              687,
+              1015,
+              37
+            ],
+            [
+              251,
+              842,
+              778,
+              254
+            ],
+            [
+              2306,
+              49,
+              194,
+              1
+            ]
+          ],
+          "clean_correct_images": 9659,
+          "attack_successes": 7412,
+          "attack_success_rate_on_clean_correct": 0.7673672222797391
+        },
+        "knn": {
+          "n_images": 9775,
+          "accuracy": 0.8845012787723785,
+          "macro_precision": 0.8985981229471048,
+          "macro_recall": 0.8840392156862744,
+          "macro_f1": 0.8827173843561436,
+          "per_class": {
+            "Forest": {
+              "precision": 0.7956852791878173,
+              "recall": 0.9835294117647059,
+              "f1": 0.8796913363732024,
+              "support": 2550
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.8932074100980748,
+              "recall": 0.9643137254901961,
+              "f1": 0.9273995851404865,
+              "support": 2550
+            },
+            "River": {
+              "precision": 0.912039312039312,
+              "recall": 0.8734117647058823,
+              "f1": 0.8923076923076924,
+              "support": 2125
+            },
+            "SeaLake": {
+              "precision": 0.9934604904632153,
+              "recall": 0.7149019607843137,
+              "f1": 0.8314709236031927,
+              "support": 2550
+            }
+          },
+          "confusion_matrix": [
+            [
+              2508,
+              25,
+              16,
+              1
+            ],
+            [
+              13,
+              2459,
+              71,
+              7
+            ],
+            [
+              41,
+              224,
+              1856,
+              4
+            ],
+            [
+              590,
+              45,
+              92,
+              1823
+            ]
+          ],
+          "clean_correct_images": 9154,
+          "attack_successes": 589,
+          "attack_success_rate_on_clean_correct": 0.06434345641249727
+        }
+      },
+      {
+        "epsilon": 0.03,
+        "effective_epsilon": 0.027450980392156862,
+        "resnet18": {
+          "n_images": 9775,
+          "accuracy": 0.3948849104859335,
+          "macro_precision": 0.31268189495691046,
+          "macro_recall": 0.3930588235294118,
+          "macro_f1": 0.32423185198982807,
+          "per_class": {
+            "Forest": {
+              "precision": 0.3719542516161114,
+              "recall": 0.88,
+              "f1": 0.5228940929744844,
+              "support": 2550
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.4131054131054131,
+              "recall": 0.3411764705882353,
+              "f1": 0.37371134020618557,
+              "support": 2550
+            },
+            "River": {
+              "precision": 0.4656679151061174,
+              "recall": 0.35105882352941176,
+              "f1": 0.40032197477864234,
+              "support": 2125
+            },
+            "SeaLake": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2550
+            }
+          },
+          "confusion_matrix": [
+            [
+              2244,
+              282,
+              24,
+              0
+            ],
+            [
+              960,
+              870,
+              707,
+              13
+            ],
+            [
+              429,
+              929,
+              746,
+              21
+            ],
+            [
+              2400,
+              25,
+              125,
+              0
+            ]
+          ],
+          "clean_correct_images": 9659,
+          "attack_successes": 5806,
+          "attack_success_rate_on_clean_correct": 0.6010974220933845
+        },
+        "knn": {
+          "n_images": 9775,
+          "accuracy": 0.6417391304347826,
+          "macro_precision": 0.7201003822151053,
+          "macro_recall": 0.6443921568627451,
+          "macro_f1": 0.614325818777284,
+          "per_class": {
+            "Forest": {
+              "precision": 0.7556255625562557,
+              "recall": 0.6584313725490196,
+              "f1": 0.7036881810561609,
+              "support": 2550
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.6100928948029124,
+              "recall": 0.9529411764705882,
+              "f1": 0.7439155058931578,
+              "support": 2550
+            },
+            "River": {
+              "precision": 0.5161845730027548,
+              "recall": 0.7054117647058824,
+              "f1": 0.596142374229469,
+              "support": 2125
+            },
+            "SeaLake": {
+              "precision": 0.9984984984984985,
+              "recall": 0.2607843137254902,
+              "f1": 0.4135572139303483,
+              "support": 2550
+            }
+          },
+          "confusion_matrix": [
+            [
+              1679,
+              466,
+              405,
+              0
+            ],
+            [
+              25,
+              2430,
+              95,
+              0
+            ],
+            [
+              18,
+              607,
+              1499,
+              1
+            ],
+            [
+              500,
+              480,
+              905,
+              665
+            ]
+          ],
+          "clean_correct_images": 9154,
+          "attack_successes": 3027,
+          "attack_success_rate_on_clean_correct": 0.33067511470395455
+        }
+      },
+      {
+        "epsilon": 0.05,
+        "effective_epsilon": 0.047058823529411764,
+        "resnet18": {
+          "n_images": 9775,
+          "accuracy": 0.4246547314578005,
+          "macro_precision": 0.3657128430980954,
+          "macro_recall": 0.41874509803921567,
+          "macro_f1": 0.3442090873741467,
+          "per_class": {
+            "Forest": {
+              "precision": 0.3853268537388305,
+              "recall": 0.9639215686274509,
+              "f1": 0.5505655728525031,
+              "support": 2550
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.475588491717524,
+              "recall": 0.427843137254902,
+              "f1": 0.4504541701073493,
+              "support": 2550
+            },
+            "River": {
+              "precision": 0.5564814814814815,
+              "recall": 0.2828235294117647,
+              "f1": 0.3750390015600624,
+              "support": 2125
+            },
+            "SeaLake": {
+              "precision": 0.045454545454545456,
+              "recall": 0.000392156862745098,
+              "f1": 0.0007776049766718507,
+              "support": 2550
+            }
+          },
+          "confusion_matrix": [
+            [
+              2458,
+              85,
+              7,
+              0
+            ],
+            [
+              1102,
+              1091,
+              342,
+              15
+            ],
+            [
+              463,
+              1055,
+              601,
+              6
+            ],
+            [
+              2356,
+              63,
+              130,
+              1
+            ]
+          ],
+          "clean_correct_images": 9659,
+          "attack_successes": 5519,
+          "attack_success_rate_on_clean_correct": 0.5713842012630707
+        },
+        "knn": {
+          "n_images": 9775,
+          "accuracy": 0.35324808184143225,
+          "macro_precision": 0.46528277267560614,
+          "macro_recall": 0.3560196078431373,
+          "macro_f1": 0.24700502974973515,
+          "per_class": {
+            "Forest": {
+              "precision": 0.2,
+              "recall": 0.01019607843137255,
+              "f1": 0.019402985074626865,
+              "support": 2550
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.3808923222449945,
+              "recall": 0.9474509803921569,
+              "f1": 0.5433487012256831,
+              "support": 2550
+            },
+            "River": {
+              "precision": 0.2802387684574301,
+              "recall": 0.41976470588235293,
+              "f1": 0.3360964581763376,
+              "support": 2125
+            },
+            "SeaLake": {
+              "precision": 1.0,
+              "recall": 0.04666666666666667,
+              "f1": 0.08917197452229299,
+              "support": 2550
+            }
+          },
+          "confusion_matrix": [
+            [
+              26,
+              1754,
+              770,
+              0
+            ],
+            [
+              3,
+              2416,
+              131,
+              0
+            ],
+            [
+              15,
+              1218,
+              892,
+              0
+            ],
+            [
+              86,
+              955,
+              1390,
+              119
+            ]
+          ],
+          "clean_correct_images": 9154,
+          "attack_successes": 5823,
+          "attack_success_rate_on_clean_correct": 0.6361153594057243
+        }
+      },
+      {
+        "epsilon": 0.1,
+        "effective_epsilon": 0.09803921568627451,
+        "resnet18": {
+          "n_images": 9775,
+          "accuracy": 0.3773913043478261,
+          "macro_precision": 0.32448308490838906,
+          "macro_recall": 0.37141176470588233,
+          "macro_f1": 0.29589950137886994,
+          "per_class": {
+            "Forest": {
+              "precision": 0.3680325399216631,
+              "recall": 0.9580392156862745,
+              "f1": 0.5317805833696125,
+              "support": 2550
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.4768125408229915,
+              "recall": 0.28627450980392155,
+              "f1": 0.35775545209507476,
+              "support": 2550
+            },
+            "River": {
+              "precision": 0.3492621222768798,
+              "recall": 0.23388235294117646,
+              "f1": 0.2801578354002255,
+              "support": 2125
+            },
+            "SeaLake": {
+              "precision": 0.10382513661202186,
+              "recall": 0.007450980392156863,
+              "f1": 0.013904134650567142,
+              "support": 2550
+            }
+          },
+          "confusion_matrix": [
+            [
+              2443,
+              6,
+              92,
+              9
+            ],
+            [
+              1300,
+              730,
+              377,
+              143
+            ],
+            [
+              900,
+              716,
+              497,
+              12
+            ],
+            [
+              1995,
+              79,
+              457,
+              19
+            ]
+          ],
+          "clean_correct_images": 9659,
+          "attack_successes": 5988,
+          "attack_success_rate_on_clean_correct": 0.6199399523760224
+        },
+        "knn": {
+          "n_images": 9775,
+          "accuracy": 0.2671099744245524,
+          "macro_precision": 0.20652283269307312,
+          "macro_recall": 0.2594901960784314,
+          "macro_f1": 0.1418248074057498,
+          "per_class": {
+            "Forest": {
+              "precision": 0.37777777777777777,
+              "recall": 0.013333333333333334,
+              "f1": 0.025757575757575757,
+              "support": 2550
+            },
+            "HerbaceousVegetation": {
+              "precision": 0.277674849467346,
+              "recall": 0.9403921568627451,
+              "f1": 0.42875022349365277,
+              "support": 2550
+            },
+            "River": {
+              "precision": 0.17063870352716873,
+              "recall": 0.08423529411764706,
+              "f1": 0.11279143037177064,
+              "support": 2125
+            },
+            "SeaLake": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2550
+            }
+          },
+          "confusion_matrix": [
+            [
+              34,
+              2476,
+              40,
+              0
+            ],
+            [
+              8,
+              2398,
+              144,
+              0
+            ],
+            [
+              37,
+              1909,
+              179,
+              0
+            ],
+            [
+              11,
+              1853,
+              686,
+              0
+            ]
+          ],
+          "clean_correct_images": 9154,
+          "attack_successes": 6639,
+          "attack_success_rate_on_clean_correct": 0.7252567183744811
+        }
+      }
+    ]
+  },
+  "comparison_to_saved_pf3_fold0": {
+    "head": {
+      "pf3_accuracy": 0.9597912829957029,
+      "regenerated_accuracy": 0.9597912829957029,
+      "pf3_macro_f1": 0.9602131288876443,
+      "regenerated_macro_f1": 0.9602131288876443,
+      "confusion_matrix_identical": true
+    },
+    "layer4": {
+      "pf3_accuracy": 0.9892572130141191,
+      "regenerated_accuracy": 0.9892572130141191,
+      "pf3_macro_f1": 0.9891082325108107,
+      "regenerated_macro_f1": 0.9891082325108107,
+      "confusion_matrix_identical": true
+    }
+  },
+  "comparison_to_prior_tracked_readme_rounded": {
+    "source_git_commit": "538e2b5ef62c4cba85f1f685f70249af9be67eae",
+    "head_only": {
+      "reported_accuracy": 0.9604,
+      "reported_macro_f1": 0.9607,
+      "regenerated_accuracy": 0.960306905370844,
+      "regenerated_macro_f1": 0.9606078523022143
+    },
+    "layer4": {
+      "reported_accuracy": 0.9885,
+      "reported_macro_f1": 0.9884,
+      "regenerated_accuracy": 0.9881329923273657,
+      "regenerated_macro_f1": 0.9880169432317593
+    }
+  },
+  "verification": {
+    "csv_predictions_match_saved_cnn_matrices": true,
+    "cnn_folds_disjoint_and_cover_9775_development_images": true,
+    "checkpoint_fold_phase_class_metadata_validated": true,
+    "fgsm_matrix_counts_and_epsilon_grids_validated": true,
+    "existing_fgsm_unit_tests": {
+      "tests_run": 4,
+      "failures": 0,
+      "errors": 0
+    }
+  }
+}

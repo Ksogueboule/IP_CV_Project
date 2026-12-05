@@ -1,7 +1,8 @@
-numpy
-pillow
-scipy
-scikit-learn
-threadpoolctl
-matplotlib
-
+# Install the CPU or CUDA PyTorch and Torchvision pair as shown in README.md.
+numpy==2.5.4
+pillow==13.0.0
+scipy==1.18.1
+scikit-learn==1.9.1
+threadpoolctl==3.8.0
+matplotlib==3.11.2
+joblib==1.6.0

@@ -1,0 +1,103 @@
+{
+  "scope": "Exploratory picture review of a blind subset from one held-out split.",
+  "candidate_count": 48,
+  "eligible_count": 11,
+  "support": {
+    "SeaLake": 1,
+    "River": 10
+  },
+  "knn_correct": 11,
+  "resnet18_correct": 11,
+  "blind_selection_sha256": "5682179e9069526449558d3f1fb93505ccfa015b32c5cd7651f611c46ddef476",
+  "test_predictions_sha256": "eb983f3f63350f5bf49ff49bc0f5d58d5972556dfbd93354a92721b7ca460688",
+  "examples": [
+    {
+      "id": "B12",
+      "path": "SeaLake/SeaLake_1391.jpg",
+      "true_label": "SeaLake",
+      "visual_note": "Dark textured shore on the left meets smooth water inside the patch.",
+      "knn_prediction": "SeaLake",
+      "resnet18_prediction": "SeaLake"
+    },
+    {
+      "id": "B16",
+      "path": "River/River_1354.jpg",
+      "true_label": "River",
+      "visual_note": "Green vegetation and field edges trace both banks of the river.",
+      "knn_prediction": "River",
+      "resnet18_prediction": "River"
+    },
+    {
+      "id": "B18",
+      "path": "River/River_1420.jpg",
+      "true_label": "River",
+      "visual_note": "Textured vegetation on the right borders the blue-gray river.",
+      "knn_prediction": "River",
+      "resnet18_prediction": "River"
+    },
+    {
+      "id": "B21",
+      "path": "River/River_2020.jpg",
+      "true_label": "River",
+      "visual_note": "Green fields border the light sediment-rich river and side channel.",
+      "knn_prediction": "River",
+      "resnet18_prediction": "River"
+    },
+    {
+      "id": "B25",
+      "path": "River/River_663.jpg",
+      "true_label": "River",
+      "visual_note": "Vegetated right bank meets the dark river inside the patch.",
+      "knn_prediction": "River",
+      "resnet18_prediction": "River"
+    },
+    {
+      "id": "B26",
+      "path": "River/River_1085.jpg",
+      "true_label": "River",
+      "visual_note": "Dark tree cover closely borders the sinuous green river.",
+      "knn_prediction": "River",
+      "resnet18_prediction": "River"
+    },
+    {
+      "id": "B31",
+      "path": "River/River_384.jpg",
+      "true_label": "River",
+      "visual_note": "Green riparian strip follows the dark curved channel.",
+      "knn_prediction": "River",
+      "resnet18_prediction": "River"
+    },
+    {
+      "id": "B37",
+      "path": "River/River_2238.jpg",
+      "true_label": "River",
+      "visual_note": "Green banks border the diagonal water channel.",
+      "knn_prediction": "River",
+      "resnet18_prediction": "River"
+    },
+    {
+      "id": "B38",
+      "path": "River/River_2439.jpg",
+      "true_label": "River",
+      "visual_note": "Fields and vegetated banks surround the dark blue channel.",
+      "knn_prediction": "River",
+      "resnet18_prediction": "River"
+    },
+    {
+      "id": "B41",
+      "path": "River/River_2129.jpg",
+      "true_label": "River",
+      "visual_note": "A wide blue river meets textured trees and scrub on the east bank.",
+      "knn_prediction": "River",
+      "resnet18_prediction": "River"
+    },
+    {
+      "id": "B45",
+      "path": "River/River_354.jpg",
+      "true_label": "River",
+      "visual_note": "Broad river borders a densely vegetated bank and a small side channel.",
+      "knn_prediction": "River",
+      "resnet18_prediction": "River"
+    }
+  ]
+}

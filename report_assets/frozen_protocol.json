@@ -1,0 +1,70 @@
+{
+  "frozen_at_utc": "2026-12-04T23:51:17.133816+00:00",
+  "protocol": "Fixed before any held-out pixel loading or scoring; one final fit, no test tuning",
+  "seed": 42,
+  "development_images": 9775,
+  "reserved_test_images": 1725,
+  "manifest_sha256": "b6ace1601e13b12f58319032d188fd5933af7d6280e5d6e251be706c495bece0",
+  "script_sha256": "d32ce6e085483ab50a18cc76b17bb88451241eba740ce1d73f18937ddf3365d8",
+  "class_order": [
+    "Forest",
+    "HerbaceousVegetation",
+    "River",
+    "SeaLake"
+  ],
+  "knn": {
+    "bins_per_channel": 16,
+    "k": 3,
+    "distance": "euclidean",
+    "scaler_fit": "all development only"
+  },
+  "resnet18": {
+    "weights": "IMAGENET1K_V1",
+    "head_epochs": 1,
+    "layer4_epochs": 1,
+    "head_lr": 0.001,
+    "finetune_lr": 0.0001,
+    "weight_decay": 0.0001,
+    "optimizer": "Adam",
+    "batch_size": 32,
+    "resize": "bilinear 224x224 whole patch, align_corners=False",
+    "normalization": "ImageNet mean/std",
+    "augmentation": "independent H/V flips, p=0.5",
+    "checkpoint_selection": "fixed final epoch, never test-based",
+    "mixed_precision": true
+  },
+  "stress": {
+    "partition": "test",
+    "sample_seed": 42,
+    "images_per_class": 50,
+    "brightness": [
+      0.7,
+      1.3
+    ],
+    "gaussian_sigma_original_pixels": [
+      1,
+      2
+    ],
+    "rounding": "round then clip uint8",
+    "no_model_changes_after_test": true
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "device": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+    "torch_threads": 2,
+    "sklearn_native_threads": 2,
+    "python": "3.12.14",
+    "torch": "2.7.1+cu128",
+    "torchvision": "0.22.1+cu128",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "deterministic_algorithms_enforced": false
+  },
+  "limitations": [
+    "No verified geographic separation or near-duplicate screening",
+    "Single fixed seed; no confidence intervals or repeated training",
+    "Stress analysis uses 200 paired test images, not the full test set"
+  ]
+}

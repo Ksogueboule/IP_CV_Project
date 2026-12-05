@@ -1,0 +1,26 @@
+{
+  "batch_size": 1,
+  "warmup_images": 10,
+  "measured_images_per_model": 100,
+  "measured_images_per_class": 25,
+  "input": "Same decoded 64x64 uint8 test patches in CPU RAM; no disk IO",
+  "included_knn": "Histogram/Sobel features, scaler, nearest-neighbor prediction",
+  "included_resnet18": "Host-to-device copy, resize, normalization, model, synchronized prediction return",
+  "hardware_note": "kNN runs on CPU (2 native threads); CNN runs on selected CUDA GPU or CPU",
+  "models": {
+    "knn": {
+      "mean_ms": 3.6124400000000008,
+      "median_ms": 3.6438,
+      "p95_ms": 4.1624,
+      "min_ms": 2.6393,
+      "serial_batch1_images_per_second": 276.8212067190043
+    },
+    "resnet18": {
+      "mean_ms": 5.502040999999999,
+      "median_ms": 5.1013,
+      "p95_ms": 7.02629,
+      "min_ms": 4.0579,
+      "serial_batch1_images_per_second": 181.7507357724161
+    }
+  }
+}

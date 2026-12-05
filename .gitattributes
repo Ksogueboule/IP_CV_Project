@@ -1,0 +1,3 @@
+# Preserve the exact bytes recorded in the frozen evaluation protocol.
+/final_evaluate.py text eol=lf
+/report_assets/frozen_manifest.csv -text whitespace=cr-at-eol
