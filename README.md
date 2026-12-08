@@ -4,9 +4,9 @@ Team 6 compares a color-histogram and Sobel-feature k-nearest-neighbors baseline
 
 [Read the comprehensive project report](PROJECT_REPORT.md) for methodology, detailed metrics, robustness analysis, limitations, and references.
 
-## Video
+## FGSM Examples
 
-[Watch the project video](TODO_VIDEO_URL)
+![FGSM examples](../main/fgsm_examples_by_epsilon.png)
 
 ## Setup
 
