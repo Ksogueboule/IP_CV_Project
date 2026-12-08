@@ -40,6 +40,11 @@ On the same 200 held-out images, kNN reached **48.0%** accuracy at 0.7× brightn
 
 Darkening may shift the RGB histograms used by kNN. Blur may erase spatial detail that helps ResNet-18 distinguish a river from a wider body of water. These are hypotheses based on the paired example and aggregate results.
 
+## Fast Gradient Sign Method Metrics and Examples 
+
+A little later in our development, we had decided to flesh out our project more to test against other types of distortions, primarily how our approaches would behave if a perturbation created based on the parameters of the ResNet-18 were added to images; check out [this branch](https://github.com/Ksogueboule/IP_CV_Project/tree/pf4) to see some more information and metrics.  
+
+
 ## Key decisions and use of AI
 
 AI helped structure the plan, propose comparisons, and document the final evaluation. [PF2 Stage 2 planning and validation](PF2%20-%20Planning%20and%20Validation.pdf)
